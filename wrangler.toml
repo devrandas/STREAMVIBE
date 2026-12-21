@@ -1,0 +1,14 @@
+name = "streamvibe-worker"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Plaintext Environment Variables (akan muncul di Cloudflare Dashboard -> Settings -> Variables and Secrets)
+[vars]
+DEFAULT_REGION = "ID"
+ALLOWED_ORIGIN = "*"
+
+# Catatan: Untuk nilai rahasia seperti YOUTUBE_API_KEY atau MUSICAPI_SECRET,
+# jangan tulis di sini. Gunakan:
+#   npx wrangler secret put YOUTUBE_API_KEY
+#   npx wrangler secret put MUSICAPI_SECRET
+# Atau tambahkan langsung di Dashboard Cloudflare Worker -> Settings -> Variables and Secrets.
