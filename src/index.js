@@ -61,6 +61,61 @@ export default {
       }
     }
 
+
+    // Lagu dari channel YouTube yang dipilih pemilik website.
+    if (url.pathname === "/api/channel-music") {
+      if (!env.YOUTUBE_API_KEY) return jsonResponse({ error: "YOUTUBE_API_KEY belum diatur." }, 500, corsHeaders);
+      const channels = [
+        { key: "rockersenja", name: "Rocker Senja", handle: "@Rockersenja" },
+        { key: "denska69", name: "DENSKA69", handle: "@DENSKA69" },
+        { key: "lambedowerremix", name: "Lambe Dower Remix", handle: "@lambedowerremix" },
+        { key: "purbalinkmedia", name: "Purbalink Media", handle: "@purbalinkmedia" },
+        { key: "channel-ucsikx", name: "Musik Pilihan", id: "UCSikx6liDC7T2FiPckvyVyw" },
+        { key: "channel-uclzi", name: "Musik Pilihan", id: "UCLziHl5a6cz8WzdyBahw0zw" },
+        { key: "langitmusic90fm", name: "Langit Music 90FM", handle: "@LangitMusic90FM" }
+      ];
+      const parseDuration = (iso) => {
+        const m = iso.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
+        return m ? (Number(m[1] || 0) * 3600 + Number(m[2] || 0) * 60 + Number(m[3] || 0)) : 0;
+      };
+      const getJson = async (endpointUrl) => {
+        const response = await fetch(endpointUrl);
+        const body = await response.json();
+        if (!response.ok || body.error) throw new Error(body.error?.message || "YouTube API request failed");
+        return body;
+      };
+      try {
+        const groups = await Promise.all(channels.map(async (channel) => {
+          const lookup = channel.id
+            ? `id=${encodeURIComponent(channel.id)}`
+            : `forHandle=${encodeURIComponent(channel.handle)}`;
+          const channelData = await getJson(`https://www.googleapis.com/youtube/v3/channels?part=contentDetails,snippet&${lookup}&key=${encodeURIComponent(env.YOUTUBE_API_KEY)}`);
+          const channelItem = channelData.items?.[0];
+          if (!channelItem) return { ...channel, items: [] };
+          const uploads = channelItem.contentDetails.relatedPlaylists.uploads;
+          const playlist = await getJson(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId=${encodeURIComponent(uploads)}&maxResults=15&key=${encodeURIComponent(env.YOUTUBE_API_KEY)}`);
+          const ids = (playlist.items || []).map(item => item.snippet?.resourceId?.videoId).filter(Boolean);
+          if (!ids.length) return { ...channel, items: [] };
+          const details = await getJson(`https://www.googleapis.com/youtube/v3/videos?part=contentDetails,snippet&id=${ids.join(",")}&key=${encodeURIComponent(env.YOUTUBE_API_KEY)}`);
+          const items = (details.items || []).map(video => ({
+            id: video.id,
+            source: "youtube",
+            title: video.snippet.title,
+            artist: video.snippet.channelTitle,
+            cover: video.snippet.thumbnails?.high?.url || video.snippet.thumbnails?.medium?.url || `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`,
+            duration: parseDuration(video.contentDetails.duration),
+            channelKey: channel.key
+          }));
+          return { ...channel, items };
+        }));
+        const longTracks = (groups.find(group => group.key === "langitmusic90fm")?.items || []).filter(track => track.duration >= 1200);
+        const allItems = groups.flatMap(group => group.items);
+        return jsonResponse({ ok: true, groups, longTracks, allItems }, 200, corsHeaders);
+      } catch (err) {
+        return jsonResponse({ error: err.message || "Gagal memuat video channel YouTube." }, 502, corsHeaders);
+      }
+    }
+
     // Endpoint 3: Health Check / Status Konfigurasi
     if (url.pathname === "/api/status") {
       return jsonResponse({
