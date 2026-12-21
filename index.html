@@ -114,6 +114,22 @@
         .sv-surface { background-color: var(--sv-surface); color: var(--sv-text); border-color: var(--sv-border); }
         .sv-surface-2 { background-color: var(--sv-surface-2); color: var(--sv-text); border-color: var(--sv-border); }
         .sv-muted { color: var(--sv-muted); }
+        .player-dock {
+            background: linear-gradient(110deg, rgba(26,26,29,.98), rgba(12,12,14,.98) 55%, rgba(28,22,7,.96));
+            border-color: rgba(250,204,21,.22);
+            box-shadow: 0 -12px 42px rgba(0,0,0,.42);
+            backdrop-filter: blur(22px);
+        }
+        .player-dock #player-cover { box-shadow: 0 5px 22px rgba(0,0,0,.4); }
+        .player-dock #play-pause-btn { box-shadow: 0 5px 18px rgba(234,179,8,.22); }
+        .player-dock input[type=range] { accent-color: #facc15; }
+        .player-dock .player-control { transition: transform .18s ease, color .18s ease; }
+        .player-dock .player-control:hover { transform: scale(1.12); color: #facc15; }
+        @media (max-width: 640px) {
+            .player-dock { padding: 8px 10px; }
+            .player-dock #player-cover { width: 42px; height: 42px; }
+            .player-dock #play-pause-btn { width: 38px; height: 38px; }
+        }
         #app-splash {
             position: fixed; inset: 0; z-index: 10000;
             background: #000 url('/assets/splash-screen.webp') center center / cover no-repeat;
@@ -466,7 +482,7 @@
         </div>
 
         <!-- Bottom Music Player Bar -->
-        <footer class="fixed bottom-14 md:bottom-0 left-0 right-0 z-30 sv-surface border-t px-4 py-2.5">
+        <footer class="player-dock fixed bottom-14 md:bottom-0 left-0 right-0 z-30 border-t px-4 py-2.5">
             <div class="absolute -top-1 left-0 right-0 flex items-center">
                 <input type="range" id="progress-bar" value="0" min="0" max="100" oninput="seekTo(this.value)"
                     class="w-full h-1 bg-yellow-400/25 appearance-none cursor-pointer accent-yellow-400">
@@ -476,13 +492,13 @@
                 
                 <!-- Kontrol Pemutar (Kiri) -->
                 <div class="flex items-center gap-3 sm:gap-5 w-auto sm:w-1/4">
-                    <button onclick="playPrevious()" class="sv-muted hover:text-yellow-400 transition" title="Sebelumnya">
+                    <button onclick="playPrevious()" class="player-control sv-muted hover:text-yellow-400 transition" title="Sebelumnya">
                         <i class="fas fa-step-backward text-base"></i>
                     </button>
                     <button onclick="togglePlayPause()" id="play-pause-btn" class="w-10 h-10 rounded-full bg-yellow-400 text-black hover:bg-yellow-300 flex items-center justify-center transition">
                         <i class="fas fa-play text-lg ml-0.5" id="play-pause-icon"></i>
                     </button>
-                    <button onclick="playNext()" class="sv-muted hover:text-yellow-400 transition" title="Berikutnya">
+                    <button onclick="playNext()" class="player-control sv-muted hover:text-yellow-400 transition" title="Berikutnya">
                         <i class="fas fa-step-forward text-base"></i>
                     </button>
                     <div class="hidden md:flex items-center gap-1 text-xs sv-muted ml-2">
@@ -494,7 +510,7 @@
 
                 <!-- Info Lagu Aktif (Tengah) -->
                 <div class="flex items-center gap-3 flex-1 justify-center max-w-md min-w-0">
-                    <div class="relative w-11 h-11 rounded overflow-hidden sv-surface-2 border flex-shrink-0">
+                    <div class="relative w-12 h-12 rounded-lg overflow-hidden sv-surface-2 border flex-shrink-0">
                         <img id="player-cover" src="https://placehold.co/100x100/121215/eab308?text=Music" alt="Cover" class="w-full h-full object-cover">
                         <div id="playing-indicator" class="hidden absolute inset-0 bg-black/55 flex items-center justify-center gap-0.5">
                             <span class="eq-bar"></span>
@@ -1384,6 +1400,12 @@
             }
             localStorage.setItem('streamvibe_favs', JSON.stringify(favorites));
             renderFavorites();
+            if (document.getElementById('collection-view') && !document.getElementById('collection-view').classList.contains('hidden')) {
+                const saved = [...favorites];
+                document.getElementById('collection-total').textContent = saved.length + ' lagu';
+                renderTracks(saved, 'collection-grid');
+                currentQueue = saved;
+            }
             if (currentTrack && currentTrack.id === track.id) {
                 updatePlayerFavIcon();
             }
