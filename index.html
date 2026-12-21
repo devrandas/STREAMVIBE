@@ -675,9 +675,8 @@
                             Dapatkan Gratis <i class="fas fa-external-link-alt text-[10px]"></i>
                         </a>
                     </div>
-                    <p class="text-xs sv-muted">Digunakan untuk mencari jutaan lagu dari YouTube Music secara real-time.</p>
-                    <input type="password" id="yt-api-key-input" placeholder="Tempel AIzaSy... di sini" 
-                        class="w-full sv-surface border rounded-lg px-3 py-2 text-xs focus:border-yellow-400 focus:outline-none">
+                    <p class="text-xs sv-muted">Kunci YouTube disimpan aman sebagai Secret di Cloudflare Worker. Tidak perlu dan jangan tempel API key di browser.</p>
+                    <p id="yt-worker-status" class="text-xs font-semibold text-amber-400">Memeriksa konfigurasi Worker...</p>
                 </div>
 
                 <div class="sv-surface-2 p-4 rounded-xl border space-y-2 text-xs">
@@ -691,7 +690,7 @@
 
             <div class="flex justify-end gap-2 pt-2">
                 <button onclick="toggleApiModal()" class="px-4 py-2 rounded-xl sv-surface-2 border text-xs font-medium">Batal</button>
-                <button onclick="saveApiKey()" class="px-4 py-2 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-black text-xs font-extrabold">Simpan Pengaturan</button>
+                <button onclick="toggleApiModal()" class="px-4 py-2 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-black text-xs font-extrabold">Selesai</button>
             </div>
         </div>
     </div>
@@ -714,12 +713,13 @@
         let isPlaying = false;
         let progressInterval = null;
         let favorites = JSON.parse(localStorage.getItem('streamvibe_favs') || '[]');
-        let ytApiKey = localStorage.getItem('streamvibe_yt_key') || '';
+        let ytApiKey = '';
         let themeMode = localStorage.getItem('streamvibe_theme') || 'dark';
         let currentWorkspace = 'user';
         let customTracks = JSON.parse(localStorage.getItem('streamvibe_admin_tracks') || '[]');
         let playLogs = JSON.parse(localStorage.getItem('streamvibe_play_logs') || '[]');
         let workerConfig = JSON.parse(localStorage.getItem('streamvibe_worker_cfg') || '{"url":"","region":"ID"}');
+        const workerBaseUrl = (workerConfig.url || window.location.origin).replace(/\\/$/, '');
 
         const curatedTracks = [
             {
@@ -1074,9 +1074,7 @@
 
             applyThemeMode(themeMode);
             updateApiStatusUI();
-            if (ytApiKey) {
-                document.getElementById('yt-api-key-input').value = ytApiKey;
-            }
+            checkWorkerStatus();
 
             const initialList = allAvailableTracks();
             currentQueue = [...initialList];
@@ -1090,11 +1088,7 @@
             initPWA();
             fetchTopHits();
 
-            if (ytApiKey || workerConfig.url) {
-                fetchYouTubeTrendingMusic();
-            } else {
-                showToast('Pasang YouTube API Key Gratis atau Worker URL untuk musik terbaru!', 'info');
-            }
+            fetchYouTubeTrendingMusic();
         });
 
         // ==========================================
@@ -1308,9 +1302,8 @@
             let combinedResults = [];
 
             if (source === 'all' || source === 'youtube') {
-                if (ytApiKey) {
-                    try {
-                        const ytRes = await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoCategoryId=10&maxResults=8&q=${encodeURIComponent(query)}&key=${ytApiKey}`);
+                try {
+                        const ytRes = await fetch(`${workerBaseUrl}/api/yt-search?q=${encodeURIComponent(query)}`);
                         const ytData = await ytRes.json();
                         if (ytData.items) {
                             const mappedYt = ytData.items.map(item => ({
@@ -1325,11 +1318,9 @@
                         } else if (ytData.error) {
                             showToast('YouTube API Error: ' + ytData.error.message, 'error');
                         }
-                    } catch (err) {
-                        console.error('YouTube Search Error:', err);
-                    }
-                } else if (source === 'youtube') {
-                    showToast('Masukkan YouTube API Key gratis terlebih dahulu untuk mencari di YouTube.', 'info');
+                } catch (err) {
+                    console.error('YouTube Search Error:', err);
+                    showToast('Tidak dapat menghubungi layanan YouTube.', 'error');
                 }
             }
 
@@ -1385,15 +1376,13 @@
         let ytTrendingTracks = [];
 
         async function fetchYouTubeTrendingMusic() {
-            if (!ytApiKey && !workerConfig.url) return;
+            
             const sectionTitle = document.getElementById('section-title');
             sectionTitle.innerHTML = 'Musik YouTube Terbaru <i class="fas fa-spinner fa-spin text-sm text-yellow-400 ml-2"></i>';
 
             try {
                 const region = workerConfig.region || 'ID';
-                const url = workerConfig.url
-                    ? `${workerConfig.url}/api/yt-trending?region=${encodeURIComponent(region)}`
-                    : `https://www.googleapis.com/youtube/v3/videos?part=snippet&chart=mostPopular&videoCategoryId=10&regionCode=${encodeURIComponent(region)}&maxResults=10&key=${ytApiKey}`;
+                const url = `${workerBaseUrl}/api/yt-trending?region=${encodeURIComponent(region)}`;
                 const res = await fetch(url);
                 const data = await res.json();
 
@@ -1781,27 +1770,30 @@
             modal.classList.toggle('hidden');
         }
 
-        function saveApiKey() {
-            const val = document.getElementById('yt-api-key-input').value.trim();
-            ytApiKey = val;
-            localStorage.setItem('streamvibe_yt_key', val);
-            updateApiStatusUI();
-            toggleApiModal();
-            showToast(val ? 'YouTube API Key berhasil disimpan! Memuat musik terbaru...' : 'API Key dihapus.', 'success');
-            if (val) {
-                fetchYouTubeTrendingMusic();
+        async function checkWorkerStatus() {
+            const statusText = document.getElementById('yt-worker-status');
+            try {
+                const res = await fetch(`${workerBaseUrl}/api/status`);
+                const data = await res.json();
+                const active = res.ok && data.ok && data.hasYoutubeKey;
+                const dot = document.getElementById('api-status-dot');
+                if (dot) {
+                    dot.className = active ? 'w-2.5 h-2.5 rounded-full bg-emerald-500' : 'w-2.5 h-2.5 rounded-full bg-red-500';
+                    dot.title = active ? 'YouTube API terhubung melalui Worker' : 'Secret YouTube belum dikonfigurasi di Worker';
+                }
+                if (statusText) statusText.textContent = active
+                    ? 'Worker aktif · YouTube API Secret sudah terpasang.'
+                    : 'Worker merespons, tetapi YOUTUBE_API_KEY belum dipasang sebagai Secret.';
+            } catch (err) {
+                if (statusText) statusText.textContent = 'Worker tidak dapat dihubungi. Periksa domain dan deployment Cloudflare.';
             }
         }
 
         function updateApiStatusUI() {
             const dot = document.getElementById('api-status-dot');
-            if (!dot) return;
-            if (ytApiKey) {
-                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
-                dot.title = 'YouTube API Key aktif';
-            } else {
-                dot.className = 'w-2.5 h-2.5 rounded-full bg-red-500';
-                dot.title = 'API Key belum diatur';
+            if (dot) {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+                dot.title = 'Memeriksa status Cloudflare Worker';
             }
         }
 
