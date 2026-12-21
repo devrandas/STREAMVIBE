@@ -341,108 +341,18 @@
                                 <div id="popular-indonesia-grid" class="flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-6 pb-2"></div>
                             </section>
 
-                            <!-- Section 2: STASIUN -->
-                            <section class="space-y-4">
-                                <div>
-                                    <p class="text-[11px] uppercase tracking-widest text-yellow-400 font-bold">STASIUN</p>
-                                    <h2 class="text-2xl md:text-3xl font-bold mt-0.5">Dengarkan bersama</h2>
-                                </div>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-                                    <div onclick="playTrack(allAvailableTracks()[0], allAvailableTracks())" class="group cursor-pointer space-y-2.5">
-                                        <div class="relative aspect-video w-full rounded-lg overflow-hidden sv-surface-2 border">
-                                            <img src="https://i.ytimg.com/vi/jfKfPfyJRdk/hqdefault.jpg" alt="Station" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
-                                            <div class="absolute inset-0 bg-black/35 flex items-center justify-center">
-                                                <div class="w-12 h-12 rounded-full bg-yellow-400 text-black flex items-center justify-center group-hover:scale-110 transition">
-                                                    <i class="fas fa-play text-lg ml-0.5"></i>
-                                                </div>
-                                            </div>
-                                            <span class="absolute top-2 left-2 bg-yellow-400 text-black text-[10px] font-extrabold px-2 py-0.5 rounded uppercase tracking-wide">LIVE STREAM</span>
-                                        </div>
-                                        <div>
-                                            <h3 class="text-sm font-bold truncate">Musik Indonesia & Lofi - Station</h3>
-                                            <p class="text-xs sv-muted truncate mt-1">StreamVibe Official • 33 sedang menonton</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </section>
-
                             <!-- Section 3: Video musik untuk Anda -->
                             <section class="space-y-4">
                                 <div class="flex items-center justify-between">
-                                    <h2 class="text-2xl md:text-3xl font-bold">Video musik untuk Anda</h2>
-                                    <button onclick="playDemoTrack()" class="px-3.5 py-1.5 rounded-full border hover:border-yellow-400 text-xs font-semibold transition">
-                                        Putar semua
-                                    </button>
+                                    <h2 class="text-2xl md:text-3xl font-bold">Musik dari channel pilihan</h2>
+                                    <span class="text-xs sv-muted">Video musik dari kreator pilihan Anda</span>
                                 </div>
                                 <div id="tracks-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5"></div>
                             </section>
 
-                            <!-- Section 4: Album untuk kamu -->
-                            <section class="space-y-4">
-                                <div class="flex items-center justify-between">
-                                    <h2 class="text-2xl md:text-3xl font-bold">Album untuk kamu</h2>
-                                                        </div>
-                                <div id="trending-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4"></div>
+                            <section id="channel-sections" class="space-y-10">
+                                <div class="py-6 text-sm sv-muted">Memuat lagu dari channel pilihan...</div>
                             </section>
-
-                            <!-- Section 5: Kompilasi untuk Anda -->
-                            <section class="space-y-4">
-                                <div class="flex items-center justify-between">
-                                    <h2 class="text-2xl md:text-3xl font-bold">Kompilasi untuk Anda</h2>
-                                                        </div>
-                                <div id="mix-cards-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                                    <div onclick="filterByCategory('Pop Indonesia 2000an', null)" class="cursor-pointer group space-y-2">
-                                        <div class="relative aspect-square rounded-lg overflow-hidden bg-zinc-900 flex items-end p-3 border border-yellow-400/40">
-                                            <span class="text-2xl font-black text-yellow-400 tracking-tighter">My Mix</span>
-                                            <span class="absolute bottom-2 right-3 text-3xl font-black text-yellow-400/30">01</span>
-                                        </div>
-                                        <h3 class="text-sm font-semibold truncate">Mix Saya 1</h3>
-                                        <p class="text-xs sv-muted truncate">NOAH, Kotak, UNGU, Cokelat</p>
-                                    </div>
-                                    <div onclick="filterByCategory('dangdut koplo viral', null)" class="cursor-pointer group space-y-2">
-                                        <div class="relative aspect-square rounded-lg overflow-hidden bg-zinc-900 flex items-end p-3 border border-yellow-400/40">
-                                            <span class="text-2xl font-black text-yellow-400 tracking-tighter">My Mix</span>
-                                            <span class="absolute bottom-2 right-3 text-3xl font-black text-yellow-400/30">02</span>
-                                        </div>
-                                        <h3 class="text-sm font-semibold truncate">Mix Saya 2</h3>
-                                        <p class="text-xs sv-muted truncate">Denny Caknan, Happy Asmara</p>
-                                    </div>
-                                    <div onclick="filterByCategory('Tulus Maher Zain Yura Yunita', null)" class="cursor-pointer group space-y-2">
-                                        <div class="relative aspect-square rounded-lg overflow-hidden bg-zinc-900 flex items-end p-3 border border-yellow-400/40">
-                                            <span class="text-2xl font-black text-yellow-400 tracking-tighter">Supermix</span>
-                                        </div>
-                                        <h3 class="text-sm font-semibold truncate">Mix Favorit Saya</h3>
-                                        <p class="text-xs sv-muted truncate">Tulus, Raisa, Hindia, Nadin</p>
-                                    </div>
-                                    <div onclick="filterByCategory('Sheila On 7 Dewa 19', null)" class="cursor-pointer group space-y-2">
-                                        <div class="relative aspect-square rounded-lg overflow-hidden bg-zinc-900 flex items-end p-3 border border-yellow-400/40">
-                                            <span class="text-2xl font-black text-yellow-400 tracking-tighter">My Mix</span>
-                                            <span class="absolute bottom-2 right-3 text-3xl font-black text-yellow-400/30">03</span>
-                                        </div>
-                                        <h3 class="text-sm font-semibold truncate">Mix Saya 3</h3>
-                                        <p class="text-xs sv-muted truncate">Sheila On 7, Dewa 19, Ari Lasso</p>
-                                    </div>
-                                    <div onclick="filterByCategory('lagu akustik santai Indonesia', null)" class="cursor-pointer group space-y-2">
-                                        <div class="relative aspect-square rounded-lg overflow-hidden bg-zinc-900 flex items-end p-3 border border-yellow-400/40">
-                                            <span class="text-2xl font-black text-yellow-400 tracking-tighter">My Mix</span>
-                                            <span class="absolute bottom-2 right-3 text-3xl font-black text-yellow-400/30">04</span>
-                                        </div>
-                                        <h3 class="text-sm font-semibold truncate">Mix Saya 4</h3>
-                                        <p class="text-xs sv-muted truncate">SAMSONS, D'MASIV, Lyla</p>
-                                    </div>
-                                    <div onclick="filterByCategory('Indie Indonesia terbaru', null)" class="cursor-pointer group space-y-2">
-                                        <div class="relative aspect-square rounded-lg overflow-hidden bg-zinc-900 flex items-end p-3 border border-yellow-400/40">
-                                            <span class="text-2xl font-black text-yellow-400 tracking-tighter">My Mix</span>
-                                            <span class="absolute bottom-2 right-3 text-3xl font-black text-yellow-400/30">06</span>
-                                        </div>
-                                        <h3 class="text-sm font-semibold truncate">Mix Saya 6</h3>
-                                        <p class="text-xs sv-muted truncate">Sal Priadi, Feby Putri, Pamungkas</p>
-                                    </div>
-                                </div>
-                            </section>
-
-                        </div>
-                    </div>
 
                     <!-- WORKSPACE 2: DASHBOARD ADMIN TERPISAH -->
                     <div id="admin-workspace" class="hidden space-y-6">
@@ -689,35 +599,12 @@
         let workerConfig = JSON.parse(localStorage.getItem('streamvibe_worker_cfg') || '{"url":"","region":"ID"}');
         const workerBaseUrl = (workerConfig.url || window.location.origin).replace(/\/$/, '');
 
-        const curatedTracks = [
-            {
-                id: 'jfKfPfyJRdk',
-                source: 'youtube',
-                title: 'lofi hip hop radio - beats to relax/study to',
-                artist: 'Lofi Girl',
-                cover: 'https://i.ytimg.com/vi/jfKfPfyJRdk/hqdefault.jpg',
-                duration: 0
-            },
-            {
-                id: '5qap5aO4i9A',
-                source: 'youtube',
-                title: 'Chillhop Radio - jazzy & lofi hip hop beats',
-                artist: 'Chillhop Music',
-                cover: 'https://i.ytimg.com/vi/5qap5aO4i9A/hqdefault.jpg',
-                duration: 0
-            },
-            {
-                id: 'DWcJFNfaw9c',
-                source: 'youtube',
-                title: 'Deep Focus Music - Ambient Study Music',
-                artist: 'Quiet Quest',
-                cover: 'https://i.ytimg.com/vi/DWcJFNfaw9c/hqdefault.jpg',
-                duration: 3600
-            },
-        ];
+        const curatedTracks = [];
+        let channelTracks = [];
+        let longDurationTracks = [];
 
         function allAvailableTracks() {
-            return [...customTracks, ...curatedTracks];
+            return [...customTracks, ...channelTracks];
         }
 
         // ==========================================
@@ -1008,15 +895,16 @@
             const initialList = allAvailableTracks();
             currentQueue = [...initialList];
             renderTracks(initialList, 'tracks-grid');
-            renderHorizontalGridList(initialList, 'quick-picks-grid');
-            renderHorizontalGridList(initialList, 'long-duration-grid');
-            renderHorizontalGridList(initialList, 'popular-indonesia-grid');
+            renderHorizontalGridList([], 'quick-picks-grid');
+            renderHorizontalGridList([], 'long-duration-grid');
+            renderHorizontalGridList([], 'popular-indonesia-grid');
             renderFavorites();
             renderAdminDashboard();
 
             initPWA();
 
             fetchYouTubeTrendingMusic();
+            fetchChannelMusic();
         });
 
         // ==========================================
@@ -1060,7 +948,8 @@
 
         function togglePlayPause() {
             if (!currentTrack) {
-                playDemoTrack();
+                if (currentQueue.length) playTrack(currentQueue[0], currentQueue);
+                else showToast('Pilih lagu dari beranda terlebih dahulu.', 'info');
                 return;
             }
 
@@ -1079,10 +968,6 @@
             if (currentQueue.length === 0) return;
             const prevIdx = (currentIndex - 1 + currentQueue.length) % currentQueue.length;
             playTrack(currentQueue[prevIdx]);
-        }
-
-        function playDemoTrack() {
-            playTrack(curatedTracks[0], curatedTracks);
         }
 
         function setVolume(val) {
@@ -1206,6 +1091,40 @@
             }
         }
 
+        async function fetchChannelMusic() {
+            const home = document.getElementById('channel-sections');
+            if (home) home.innerHTML = '<div class="py-6 text-sm sv-muted"><i class="fas fa-spinner fa-spin mr-2"></i>Memuat lagu dari channel pilihan...</div>';
+            try {
+                const res = await fetch(workerBaseUrl + '/api/channel-music');
+                const data = await res.json();
+                if (!res.ok || !data.ok) throw new Error(data.error || 'Tidak dapat memuat daftar channel.');
+                const groups = data.groups || [];
+                channelTracks = data.allItems || groups.flatMap(group => group.items || []);
+                longDurationTracks = data.longTracks || [];
+                currentQueue = channelTracks;
+                renderTracks(channelTracks, 'tracks-grid');
+                renderHorizontalGridList(channelTracks.slice(0, 24), 'quick-picks-grid');
+                renderHorizontalGridList(longDurationTracks, 'long-duration-grid');
+                renderHorizontalGridList(ytTrendingTracks.length ? ytTrendingTracks : channelTracks, 'popular-indonesia-grid');
+                if (home) {
+                    home.innerHTML = '';
+                    groups.forEach(group => {
+                        if (!group.items || !group.items.length) return;
+                        const section = document.createElement('section'); section.className = 'space-y-4';
+                        const heading = document.createElement('h2'); heading.className = 'text-xl sm:text-2xl md:text-3xl font-bold'; heading.textContent = group.name;
+                        const grid = document.createElement('div'); grid.id = 'channel-' + group.key; grid.className = 'flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-6 pb-2';
+                        section.append(heading, grid); home.appendChild(section);
+                        renderHorizontalGridList(group.items, grid.id);
+                    });
+                    if (!home.children.length) home.innerHTML = '<p class="py-6 text-sm sv-muted">Belum ada video musik yang tersedia dari channel pilihan.</p>';
+                }
+                renderAdminDashboard();
+            } catch (err) {
+                console.error('Channel music feed:', err);
+                if (home) home.innerHTML = '<p class="py-6 text-sm text-amber-400">Daftar channel belum dapat dimuat. Silakan coba muat ulang halaman.</p>';
+                showToast(err.message || 'Gagal memuat musik channel.', 'error');
+            }
+        }
         let ytTrendingTracks = [];
 
         async function fetchYouTubeTrendingMusic() {
@@ -1373,11 +1292,11 @@
                     currentQueue = [...ytTrendingTracks];
                 } else {
                     sectionTitle.textContent = 'Mix lagu';
-                    renderTracks(curatedTracks, 'tracks-grid');
-                    currentQueue = [...curatedTracks];
+                    renderTracks(channelTracks, 'tracks-grid');
+                    currentQueue = [...channelTracks];
                 }
             } else if (tab === 'youtube') {
-                const ytList = ytTrendingTracks.length > 0 ? ytTrendingTracks : curatedTracks.filter(t => t.source === 'youtube');
+                const ytList = ytTrendingTracks.length > 0 ? ytTrendingTracks : channelTracks;
                 sectionTitle.textContent = 'Eksplorasi YouTube Music';
                 renderTracks(ytList, 'tracks-grid');
                 currentQueue = [...ytList];
