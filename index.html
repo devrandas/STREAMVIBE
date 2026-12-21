@@ -114,6 +114,12 @@
         .sv-surface { background-color: var(--sv-surface); color: var(--sv-text); border-color: var(--sv-border); }
         .sv-surface-2 { background-color: var(--sv-surface-2); color: var(--sv-text); border-color: var(--sv-border); }
         .sv-muted { color: var(--sv-muted); }
+        .explore-chip { padding:.48rem .9rem; border-radius:.65rem; white-space:nowrap; font-size:.75rem; font-weight:700; background:var(--sv-surface-2); border:1px solid var(--sv-border); color:var(--sv-text); transition:.2s; }
+        .explore-chip:hover,.explore-chip.active { background:#facc15; color:#09090b; border-color:#facc15; }
+        .explore-genre { text-align:left; padding:.72rem .85rem; border-radius:.55rem; border:1px solid var(--sv-border); background:var(--sv-surface-2); font-size:.78rem; font-weight:650; transition:.2s; }
+        .explore-genre:hover { border-color:#facc15; background:rgba(250,204,21,.12); transform:translateY(-1px); }
+        .explore-arrow { width:2rem; height:2rem; border:1px solid var(--sv-border); border-radius:999px; display:grid; place-items:center; font-size:.7rem; }
+        .explore-arrow:hover { border-color:#facc15; color:#facc15; }
         .player-dock {
             background: linear-gradient(110deg, rgba(26,26,29,.98), rgba(12,12,14,.98) 55%, rgba(28,22,7,.96));
             border-color: rgba(250,204,21,.22);
@@ -295,6 +301,55 @@
                             <div id="search-results-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
                         </section>
 
+                        <section id="explore-view" class="hidden space-y-9">
+                            <div class="flex items-center justify-between gap-3">
+                                <div><p class="text-xs font-bold uppercase tracking-[.2em] text-yellow-400">Jelajahi musik</p><h1 class="text-2xl md:text-3xl font-black mt-1">Eksplorasi</h1><p class="text-sm sv-muted mt-1">Temukan rilisan, musik populer, dan video dari channel pilihan.</p></div>
+                                <button onclick="refreshExplore()" class="px-3 py-2 rounded-xl sv-surface-2 border text-xs font-bold hover:border-yellow-400"><i class="fas fa-rotate mr-1"></i> Muat ulang</button>
+                            </div>
+                            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                                <button onclick="exploreCategory('all',this)" class="explore-chip active">Semua</button>
+                                <button onclick="exploreCategory('pop Indonesia terbaru',this)" class="explore-chip">Pop Indonesia</button>
+                                <button onclick="exploreCategory('slow rock Melayu',this)" class="explore-chip">Slow Rock Melayu</button>
+                                <button onclick="exploreCategory('dangdut koplo terbaru',this)" class="explore-chip">Dangdut</button>
+                                <button onclick="exploreCategory('remix DJ viral',this)" class="explore-chip">Remix</button>
+                                <button onclick="exploreCategory('musik akustik Indonesia',this)" class="explore-chip">Akustik</button>
+                                <button onclick="exploreCategory('musik relaksasi instrumental',this)" class="explore-chip">Santai</button>
+                                <button onclick="exploreCategory('musik fokus belajar',this)" class="explore-chip">Fokus</button>
+                            </div>
+                            <section class="space-y-4">
+                                <div class="flex items-center justify-between"><h2 class="text-xl md:text-2xl font-extrabold">Album & single terbaru</h2><div class="flex gap-2"><button onclick="scrollCarousel('explore-albums',-1)" class="explore-arrow"><i class="fas fa-chevron-left"></i></button><button onclick="scrollCarousel('explore-albums',1)" class="explore-arrow"><i class="fas fa-chevron-right"></i></button></div></div>
+                                <div id="explore-albums" class="flex gap-4 overflow-x-auto no-scrollbar pb-2"></div>
+                            </section>
+                            <section class="space-y-4">
+                                <div class="flex items-center justify-between"><h2 class="text-xl md:text-2xl font-extrabold">Jenis musik & suasana</h2></div>
+                                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+                                    <button onclick="exploreCategory('musik perjalanan roadtrip',this)" class="explore-genre">Perjalanan</button><button onclick="exploreCategory('musik olahraga workout',this)" class="explore-genre">Olahraga</button>
+                                    <button onclick="exploreCategory('lagu sedih galau',this)" class="explore-genre">Sedih</button><button onclick="exploreCategory('musik arab populer',this)" class="explore-genre">Arab</button>
+                                    <button onclick="exploreCategory('dance electronic music',this)" class="explore-genre">Dance & elektronik</button><button onclick="exploreCategory('hip hop Indonesia',this)" class="explore-genre">Hip-hop</button>
+                                    <button onclick="exploreCategory('musik fokus study',this)" class="explore-genre">Fokus</button><button onclick="exploreCategory('musik pesta remix',this)" class="explore-genre">Pesta</button>
+                                    <button onclick="exploreCategory('lagu semangat motivasi',this)" class="explore-genre">Semangat</button><button onclick="exploreCategory('musik blues',this)" class="explore-genre">Blues</button>
+                                    <button onclick="exploreCategory('dangdut Indonesia',this)" class="explore-genre">Dangdut</button><button onclick="exploreCategory('indie alternatif Indonesia',this)" class="explore-genre">Indie & alternatif</button>
+                                    <button onclick="exploreCategory('gaming music',this)" class="explore-genre">Gaming</button><button onclick="exploreCategory('lagu romantis cinta',this)" class="explore-genre">Romantis</button>
+                                    <button onclick="exploreCategory('musik tidur relaksasi',this)" class="explore-genre">Tidur</button><button onclick="exploreCategory('musik Bollywood India',this)" class="explore-genre">Bollywood & India</button>
+                                    <button onclick="exploreCategory('musik klasik',this)" class="explore-genre">Klasik</button><button onclick="exploreCategory('musik santai',this)" class="explore-genre">Santai</button>
+                                    <button onclick="exploreCategory('musik Afrika',this)" class="explore-genre">Afrika</button><button onclick="exploreCategory('country Americana',this)" class="explore-genre">Country & Americana</button>
+                                    <button onclick="exploreCategory('folk akustik',this)" class="explore-genre">Folk & akustik</button><button onclick="exploreCategory('J-pop terbaru',this)" class="explore-genre">J-Pop</button>
+                                </div>
+                            </section>
+                            <section class="space-y-4">
+                                <div class="flex items-center justify-between"><h2 class="text-xl md:text-2xl font-extrabold">Trending</h2><div class="flex gap-2"><button onclick="scrollCarousel('explore-trending',-1)" class="explore-arrow"><i class="fas fa-chevron-left"></i></button><button onclick="scrollCarousel('explore-trending',1)" class="explore-arrow"><i class="fas fa-chevron-right"></i></button></div></div>
+                                <div id="explore-trending" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+                            </section>
+                            <section class="space-y-4">
+                                <div class="flex items-center justify-between"><h2 class="text-xl md:text-2xl font-extrabold">Musik durasi panjang</h2><div class="flex gap-2"><button onclick="scrollCarousel('explore-long',-1)" class="explore-arrow"><i class="fas fa-chevron-left"></i></button><button onclick="scrollCarousel('explore-long',1)" class="explore-arrow"><i class="fas fa-chevron-right"></i></button></div></div>
+                                <div id="explore-long" class="flex gap-4 overflow-x-auto no-scrollbar pb-2"></div>
+                            </section>
+                            <section class="space-y-4">
+                                <h2 class="text-xl md:text-2xl font-extrabold">Video musik terbaru</h2>
+                                <div id="explore-videos" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+                            </section>
+                        </section>
+
                         <section id="collection-view" class="hidden space-y-5">
                             <div class="flex items-center justify-between">
                                 <div><p class="text-xs uppercase tracking-widest text-yellow-400 font-bold">Perpustakaan pribadi</p><h2 class="text-2xl md:text-3xl font-black mt-1">Koleksi Anda</h2><p class="text-sm sv-muted mt-1">Lagu yang Anda simpan dan sukai.</p></div>
@@ -371,6 +426,9 @@
                             <section id="channel-sections" class="space-y-10">
                                 <div class="py-6 text-sm sv-muted">Memuat lagu dari channel pilihan...</div>
                             </section>
+
+                        </div>
+                    </div>
 
                     <!-- WORKSPACE 2: DASHBOARD ADMIN TERPISAH -->
                     <div id="admin-workspace" class="hidden space-y-6">
@@ -1310,10 +1368,14 @@
             const sectionTitle = document.getElementById('section-title');
             const homeSections = document.getElementById('ytm-home-sections');
             const collectionView = document.getElementById('collection-view');
-            if (homeSections) homeSections.classList.toggle('hidden', tab === 'collection');
+            const exploreView = document.getElementById('explore-view');
+            if (homeSections) homeSections.classList.toggle('hidden', tab !== 'discover');
             if (collectionView) collectionView.classList.toggle('hidden', tab !== 'collection');
+            if (exploreView) exploreView.classList.toggle('hidden', tab !== 'youtube');
 
-            if (tab === 'collection') {
+            if (tab === 'youtube') {
+                renderExplorePage();
+            } else if (tab === 'collection') {
                 const saved = [...favorites];
                 document.getElementById('collection-total').textContent = saved.length + ' lagu';
                 renderTracks(saved, 'collection-grid');
@@ -1335,6 +1397,34 @@
                 renderTracks(ytList, 'tracks-grid');
                 currentQueue = [...ytList];
             }
+        }
+
+        function renderExplorePage() {
+            const recent = channelTracks.slice(0, 18);
+            const trending = ytTrendingTracks.length ? ytTrendingTracks : channelTracks.slice(0, 12);
+            const long = longDurationTracks.length ? longDurationTracks : channelTracks.filter(t => Number(t.duration) >= 1200);
+            renderHorizontalGridList(recent, 'explore-albums');
+            renderTracks(trending, 'explore-trending');
+            renderHorizontalGridList(long, 'explore-long');
+            renderTracks(channelTracks.slice(0, 16), 'explore-videos');
+            if (!recent.length) document.getElementById('explore-albums').innerHTML = '<p class="text-sm sv-muted py-4">Lagu terbaru sedang dimuat. Tekan Muat ulang jika belum tampil.</p>';
+            if (!long.length) document.getElementById('explore-long').innerHTML = '<p class="text-sm sv-muted py-4">Belum ada video berdurasi panjang dari channel Langit Music 90FM.</p>';
+        }
+        async function refreshExplore() {
+            const btn = document.querySelector('#explore-view button[onclick="refreshExplore()"]');
+            if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Memuat'; }
+            try { await Promise.all([fetchChannelMusic(), fetchYouTubeTrendingMusic()]); renderExplorePage(); showToast('Eksplorasi diperbarui.', 'success'); }
+            catch (err) { showToast('Gagal memperbarui eksplorasi.', 'error'); }
+            finally { if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-rotate mr-1"></i> Muat ulang'; } }
+        }
+        function exploreCategory(query, button) {
+            if (button) {
+                document.querySelectorAll('.explore-chip').forEach(el => el.classList.remove('active'));
+                if (button.classList.contains('explore-chip')) button.classList.add('active');
+            }
+            if (query === 'all') { switchTab('youtube'); return; }
+            document.getElementById('search-input').value = query;
+            handleSearch({ preventDefault: () => {} });
         }
 
         function openAdminLogin() {
