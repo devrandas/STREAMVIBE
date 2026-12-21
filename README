@@ -1,0 +1,49 @@
+# Panduan Deploy StreamVibe ke GitHub & Cloudflare
+
+Aplikasi **StreamVibe** (`index.html`) sudah berbentuk *single-file* PWA sehingga sangat cocok di-*deploy* gratis menggunakan **GitHub** + **Cloudflare Pages**.
+
+---
+
+## Langkah 1: Upload Proyek ke GitHub
+
+1. Buat repositori baru di GitHub (misalnya: `streamvibe-music`).
+2. Simpan kode aplikasi Anda sebagai file bernama **`index.html`** di dalam folder proyek.
+3. Unggah ke GitHub (bisa lewat *Upload files* di web GitHub atau terminal Git):
+   ```bash
+   git init
+   git add index.html
+   git commit -m "Initial commit: StreamVibe Music PWA"
+   git branch -M main
+   git remote add origin https://github.com/USERNAME_ANDA/streamvibe-music.git
+   git push -u origin main
+   ```
+
+---
+
+## Langkah 2: Deploy ke Cloudflare Pages (Gratis & Otomatis)
+
+1. Masuk ke **Cloudflare Dashboard** → pilih **Workers & Pages** → **Create** → **Pages** → **Connect to Git**.
+2. Hubungkan akun GitHub Anda dan pilih repositori `streamvibe-music`.
+3. Pengaturan *build*:
+   - **Framework preset:** `None`
+   - **Build command:** *(kosongkan)*
+   - **Build output directory:** `/` (atau kosongkan sesuai *default*)
+4. Klik **Save and Deploy**.
+5. Setelah selesai, Anda akan mendapat domain `https://streamvibe-music.pages.dev` lengkap dengan SSL otomatis dan *auto-deploy* setiap kali Anda *push* ke GitHub.
+
+---
+
+## Langkah 3: Catatan PWA & API Key di Cloudflare
+
+- **PWA (Install di HP/Desktop):** Karena Cloudflare Pages sudah menggunakan **HTTPS**, fitur manifest PWA dan *install to home screen* akan aktif. *(Catatan: untuk offline caching penuh, Anda bisa menambahkan file `sw.js` di root repositori).*
+- **YouTube Data API v3 Key:** Saat ini disimpan di `localStorage` peramban pengguna (bisa diatur lewat tombol **API Key Gratis**). Jika ingin membatasi penyalahgunaan, atur **HTTP referrers (websites)** di Google Cloud Console ke domain Cloudflare Pages Anda (`*.pages.dev/*` dan domain kustom Anda).
+
+---
+
+## Langkah 4 (Opsional): Proxy Aman dengan Cloudflare Workers
+
+Jika suatu saat Anda ingin memakai API yang butuh *secret* (seperti **MusicAPI**) atau menyembunyikan *key* dari sisi *client*:
+
+1. Buat **Cloudflare Worker** baru.
+2. Simpan *secret* di **Settings → Variables and Secrets**.
+3. Gunakan Worker sebagai *endpoint* perantara (misalnya `/api/search`) agar *secret* tidak terekspos di `index.html`.
