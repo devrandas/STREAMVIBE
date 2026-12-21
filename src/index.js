@@ -108,27 +108,31 @@ export default {
       };
       try {
         const groups = await Promise.all(channels.map(async (channel) => {
-          const lookup = channel.id
-            ? `id=${encodeURIComponent(channel.id)}`
-            : `forHandle=${encodeURIComponent(channel.handle)}`;
-          const channelData = await getJson(`https://www.googleapis.com/youtube/v3/channels?part=contentDetails,snippet&${lookup}&key=${encodeURIComponent(env.YOUTUBE_API_KEY)}`);
-          const channelItem = channelData.items?.[0];
-          if (!channelItem) return { ...channel, items: [] };
-          const uploads = channelItem.contentDetails.relatedPlaylists.uploads;
-          const playlist = await getJson(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId=${encodeURIComponent(uploads)}&maxResults=15&key=${encodeURIComponent(env.YOUTUBE_API_KEY)}`);
-          const ids = (playlist.items || []).map(item => item.snippet?.resourceId?.videoId).filter(Boolean);
-          if (!ids.length) return { ...channel, items: [] };
-          const details = await getJson(`https://www.googleapis.com/youtube/v3/videos?part=contentDetails,snippet&id=${ids.join(",")}&key=${encodeURIComponent(env.YOUTUBE_API_KEY)}`);
-          const items = (details.items || []).map(video => ({
-            id: video.id,
-            source: "youtube",
-            title: video.snippet.title,
-            artist: video.snippet.channelTitle,
-            cover: video.snippet.thumbnails?.high?.url || video.snippet.thumbnails?.medium?.url || `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`,
-            duration: parseDuration(video.contentDetails.duration),
-            channelKey: channel.key
-          }));
-          return { ...channel, name: channelItem.snippet?.title || channel.name, items };
+          try {
+            const lookup = channel.id
+              ? `id=${encodeURIComponent(channel.id)}`
+              : `forHandle=${encodeURIComponent(channel.handle)}`;
+            const channelData = await getJson(`https://www.googleapis.com/youtube/v3/channels?part=contentDetails,snippet&${lookup}&key=${encodeURIComponent(env.YOUTUBE_API_KEY)}`);
+            const channelItem = channelData.items?.[0];
+            if (!channelItem) return { ...channel, items: [] };
+            const uploads = channelItem.contentDetails.relatedPlaylists.uploads;
+            const playlist = await getJson(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId=${encodeURIComponent(uploads)}&maxResults=15&key=${encodeURIComponent(env.YOUTUBE_API_KEY)}`);
+            const ids = (playlist.items || []).map(item => item.snippet?.resourceId?.videoId).filter(Boolean);
+            if (!ids.length) return { ...channel, items: [] };
+            const details = await getJson(`https://www.googleapis.com/youtube/v3/videos?part=contentDetails,snippet&id=${ids.join(",")}&key=${encodeURIComponent(env.YOUTUBE_API_KEY)}`);
+            const items = (details.items || []).map(video => ({
+              id: video.id,
+              source: "youtube",
+              title: video.snippet.title,
+              artist: video.snippet.channelTitle,
+              cover: video.snippet.thumbnails?.high?.url || video.snippet.thumbnails?.medium?.url || `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`,
+              duration: parseDuration(video.contentDetails.duration),
+              channelKey: channel.key
+            }));
+            return { ...channel, name: channelItem.snippet?.title || channel.name, items };
+          } catch (channelError) {
+            return { ...channel, items: [], error: channelError.message || "Channel tidak dapat dimuat." };
+          }
         }));
         const longTracks = (groups.find(group => group.key === "langitmusic90fm")?.items || []).filter(track => track.duration >= 1200);
         const allItems = groups.flatMap(group => group.items);
