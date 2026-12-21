@@ -1355,14 +1355,10 @@
 
         function switchTab(tab) {
             document.querySelectorAll('.nav-btn').forEach(btn => {
-                btn.classList.remove('bg-white/10', 'text-white');
-                btn.classList.add('text-gray-400');
+                btn.className = 'nav-btn w-full flex items-center gap-4 px-3.5 py-2.5 rounded-xl sv-muted hover:bg-yellow-400/15 font-medium text-sm transition';
             });
             const activeBtn = document.getElementById('nav-' + tab);
-            if (activeBtn) {
-                activeBtn.classList.add('bg-white/10', 'text-white');
-                activeBtn.classList.remove('text-gray-400');
-            }
+            if (activeBtn) activeBtn.className = 'nav-btn w-full flex items-center gap-4 px-3.5 py-2.5 rounded-xl bg-yellow-400 text-black font-semibold text-sm transition';
 
             closeSearch();
             const sectionTitle = document.getElementById('section-title');
