@@ -1,0 +1,13 @@
+{
+  "name": "streamvibe-worker",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Cloudflare Worker backend proxy untuk StreamVibe Music PWA",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^3.99.0"
+  }
+}
