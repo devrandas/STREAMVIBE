@@ -713,13 +713,12 @@
         let isPlaying = false;
         let progressInterval = null;
         let favorites = JSON.parse(localStorage.getItem('streamvibe_favs') || '[]');
-        let ytApiKey = '';
         let themeMode = localStorage.getItem('streamvibe_theme') || 'dark';
         let currentWorkspace = 'user';
         let customTracks = JSON.parse(localStorage.getItem('streamvibe_admin_tracks') || '[]');
         let playLogs = JSON.parse(localStorage.getItem('streamvibe_play_logs') || '[]');
         let workerConfig = JSON.parse(localStorage.getItem('streamvibe_worker_cfg') || '{"url":"","region":"ID"}');
-        const workerBaseUrl = (workerConfig.url || window.location.origin).replace(/\\/$/, '');
+        const workerBaseUrl = (workerConfig.url || window.location.origin).replace(/\/$/, '');
 
         const curatedTracks = [
             {
@@ -1316,7 +1315,7 @@
                             }));
                             combinedResults.push(...mappedYt);
                         } else if (ytData.error) {
-                            showToast('YouTube API Error: ' + ytData.error.message, 'error');
+                            showToast('YouTube API Error: ' + (typeof ytData.error === 'string' ? ytData.error : (ytData.error.message || 'Unknown error')), 'error');
                         }
                 } catch (err) {
                     console.error('YouTube Search Error:', err);
