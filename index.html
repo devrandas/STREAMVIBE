@@ -775,6 +775,7 @@
             });
             playLogs = playLogs.slice(0, 20);
             localStorage.setItem('streamvibe_play_logs', JSON.stringify(playLogs));
+            if (currentWorkspace === 'admin') renderAdminDashboard();
         }
 
         function renderAdminDashboard() {
@@ -783,10 +784,10 @@
             document.getElementById('stat-total-tracks').textContent = totalTracks;
             document.getElementById('stat-fav-count').textContent = favorites.length;
             document.getElementById('stat-play-count').textContent = totalPlays;
-            document.getElementById('stat-worker-status').textContent = workerConfig.url ? 'Terhubung' : 'Belum Diatur';
+            document.getElementById('stat-worker-status').textContent = workerBaseUrl ? 'Terhubung' : 'Belum Diatur';
             document.getElementById('admin-custom-count').textContent = customTracks.length;
 
-            document.getElementById('admin-worker-url').value = workerConfig.url || '';
+            document.getElementById('admin-worker-url').value = workerConfig.url || window.location.origin;
             document.getElementById('admin-region').value = workerConfig.region || 'ID';
 
             const logsEl = document.getElementById('admin-play-logs');
@@ -870,12 +871,9 @@
         }
 
         async function testWorkerConnection() {
-            if (!workerConfig.url) {
-                showToast('Isi URL Cloudflare Worker terlebih dahulu.', 'error');
-                return;
-            }
+            const targetWorkerUrl = workerConfig.url || window.location.origin;
             try {
-                const res = await fetch(`${workerConfig.url}/api/status`);
+                const res = await fetch(`${targetWorkerUrl}/api/status`);
                 const data = await res.json();
                 showToast(`Worker OK! Region: ${data.region || 'ID'} | YT Key: ${data.hasYoutubeKey ? 'Aktif' : 'Kosong'}`, 'success');
             } catch (err) {
