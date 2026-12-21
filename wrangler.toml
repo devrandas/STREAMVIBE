@@ -1,14 +1,12 @@
-name = "streamvibe-worker"
+name = "streamvibe"
 main = "src/index.js"
-compatibility_date = "2026-12-01"
+compatibility_date = "2026-12-21"
 
-# Plaintext Environment Variables (akan muncul di Cloudflare Dashboard -> Settings -> Variables and Secrets)
 [vars]
 DEFAULT_REGION = "ID"
-ALLOWED_ORIGIN = "*"
+ALLOWED_ORIGIN = "https://stream.gameforlife.web.id"
 
-# Catatan: Untuk nilai rahasia seperti YOUTUBE_API_KEY atau MUSICAPI_SECRET,
-# jangan tulis di sini. Gunakan:
-#   npx wrangler secret put YOUTUBE_API_KEY
-#   npx wrangler secret put MUSICAPI_SECRET
-# Atau tambahkan langsung di Dashboard Cloudflare Worker -> Settings -> Variables and Secrets.
+[assets]
+directory = "."
+not_found_handling = "single-page-application"
+run_worker_first = ["/api", "/api/*"]
