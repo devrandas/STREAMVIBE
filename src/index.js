@@ -38,7 +38,7 @@ export default {
     }
 
     if (url.pathname === "/api/admin/verify" && request.method === "GET") {
-      const token = (request.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+      const token = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
       const valid = env.ADMIN_PASSWORD && await verifyAdminToken(token, env.ADMIN_PASSWORD);
       return jsonResponse({ ok: Boolean(valid) }, valid ? 200 : 401, corsHeaders);
     }
@@ -199,7 +199,7 @@ function base64UrlEncode(value) {
   const bytes = typeof value === "string" ? new TextEncoder().encode(value) : value;
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 }
 
 function base64UrlDecode(value) {
