@@ -125,6 +125,30 @@ export default {
       }, 200, corsHeaders);
     }
 
+
+    // Beranda terbaru diambil dari file index.html di repository publik.
+    // Static assets lain tetap disajikan melalui binding ASSETS.
+    if (url.pathname === "/" || url.pathname === "/index.html") {
+      try {
+        const page = await fetch("https://raw.githubusercontent.com/devrandas/STREAMVIBE/main/index.html", {
+          headers: { "Cache-Control": "no-cache" }
+        });
+        if (!page.ok) throw new Error("Gagal mengambil halaman beranda.");
+        return new Response(page.body, {
+          status: 200,
+          headers: {
+            "Content-Type": "text/html; charset=utf-8",
+            "Cache-Control": "no-store"
+          }
+        });
+      } catch (err) {
+        return new Response("STREAMVIBE sedang memuat ulang beranda. Silakan coba beberapa saat lagi.", {
+          status: 503,
+          headers: { "Content-Type": "text/plain; charset=utf-8" }
+        });
+      }
+    }
+
     if (env.ASSETS) return env.ASSETS.fetch(request);
     return jsonResponse({ error: "Endpoint tidak ditemukan." }, 404, corsHeaders);
   },
