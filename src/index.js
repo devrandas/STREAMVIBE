@@ -142,6 +142,96 @@ export default {
       }
     }
 
+    // Generate/import metadata lagu dari channel YouTube. Endpoint khusus admin.
+    if (url.pathname === "/api/admin/generate-channel-tracks" && request.method === "POST") {
+      if (!env.YOUTUBE_API_KEY) return jsonResponse({ error: "YOUTUBE_API_KEY belum diatur." }, 500, corsHeaders);
+      const token = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+      if (!env.ADMIN_PASSWORD || !(await verifyAdminToken(token, env.ADMIN_PASSWORD))) {
+        return jsonResponse({ error: "Akses admin tidak valid atau sesi sudah berakhir." }, 401, corsHeaders);
+      }
+      try {
+        const body = await request.json();
+        const limit = Math.max(1, Math.min(1000, Number.parseInt(body.limit, 10) || 100));
+        const channelMap = {
+          rockersenja: { key: "rockersenja", name: "Rocker Senja", handle: "@Rockersenja" },
+          denska69: { key: "denska69", name: "DENSKA69", handle: "@DENSKA69" },
+          lambedowerremix: { key: "lambedowerremix", name: "Lambe Dower Remix", handle: "@lambedowerremix" },
+          purbalinkmedia: { key: "purbalinkmedia", name: "Purbalink Media", handle: "@purbalinkmedia" },
+          "channel-ucsikx": { key: "channel-ucsikx", name: "Musik Pilihan", id: "UCSikx6liDC7T2FiPckvyVyw" },
+          "channel-uclzi": { key: "channel-uclzi", name: "Musik Pilihan", id: "UCLziHl5a6cz8WzdyBahw0zw" },
+          langitmusic90fm: { key: "langitmusic90fm", name: "Langit Music 90FM", handle: "@LangitMusic90FM" }
+        };
+        const selected = body.channel === "all" || !body.channel ? Object.values(channelMap) : [channelMap[body.channel]].filter(Boolean);
+        if (!selected.length) return jsonResponse({ error: "Channel tidak dikenal." }, 400, corsHeaders);
+        const parseDuration = iso => {
+          const m = String(iso || "").match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
+          return m ? Number(m[1] || 0) * 3600 + Number(m[2] || 0) * 60 + Number(m[3] || 0) : 0;
+        };
+        const getJson = async endpoint => {
+          const response = await fetch(endpoint);
+          const data = await response.json();
+          if (!response.ok || data.error) throw new Error(data.error?.message || "YouTube API request gagal.");
+          return data;
+        };
+        const genreFor = title => {
+          const t = String(title || "").toLowerCase();
+          const rules = [
+            ["Slow Rock Melayu", /slow rock|rock ballad|rock melayu|rock kapak|rock malaysia/],
+            ["Dangdut", /dangdut|koplo|campursari/],
+            ["Remix / DJ", /remix|dj |dj-|jedag|funkot|breakbeat/],
+            ["Relaksasi / Instrumental", /relax|relaks|instrumental|ambient|piano|study|sleep/],
+            ["Religi", /religi|islami|sholawat|qosidah|nasheed/],
+            ["Hip-hop / Rap", /hip.?hop|rap|trap/],
+            ["Akustik", /akustik|acoustic/],
+            ["Reggae / Ska", /reggae|ska|rocksteady/],
+            ["Karaoke", /karaoke|minus one/],
+            ["Pop Indonesia", /pop|indonesia/]
+          ];
+          return rules.find(([genre, pattern]) => pattern.test(t))?.[0] || "Musik lainnya";
+        };
+        const results = [];
+        for (const channel of selected) {
+          if (results.length >= limit) break;
+          const lookup = channel.id ? "id=" + encodeURIComponent(channel.id) : "forHandle=" + encodeURIComponent(channel.handle);
+          const channelData = await getJson("https://www.googleapis.com/youtube/v3/channels?part=contentDetails,snippet&" + lookup + "&key=" + encodeURIComponent(env.YOUTUBE_API_KEY));
+          const channelItem = channelData.items?.[0];
+          if (!channelItem) continue;
+          const uploads = channelItem.contentDetails.relatedPlaylists.uploads;
+          let pageToken = "";
+          let scanned = 0;
+          while (results.length < limit && scanned < 1000) {
+            const remaining = Math.min(50, limit - results.length);
+            const pageUrl = "https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId=" + encodeURIComponent(uploads) + "&maxResults=" + remaining + (pageToken ? "&pageToken=" + encodeURIComponent(pageToken) : "") + "&key=" + encodeURIComponent(env.YOUTUBE_API_KEY);
+            const page = await getJson(pageUrl);
+            const ids = (page.items || []).map(item => item.snippet?.resourceId?.videoId).filter(Boolean);
+            scanned += ids.length;
+            for (let i = 0; i < ids.length && results.length < limit; i += 50) {
+              const batch = ids.slice(i, i + Math.min(50, limit - results.length));
+              if (!batch.length) continue;
+              const details = await getJson("https://www.googleapis.com/youtube/v3/videos?part=contentDetails,snippet&id=" + batch.join(",") + "&key=" + encodeURIComponent(env.YOUTUBE_API_KEY));
+              for (const video of details.items || []) {
+                const title = video.snippet?.title || "Tanpa judul";
+                results.push({
+                  id: video.id, source: "youtube", title,
+                  artist: video.snippet?.channelTitle || channelItem.snippet?.title || channel.name,
+                  genre: genreFor(title),
+                  cover: video.snippet?.thumbnails?.high?.url || video.snippet?.thumbnails?.medium?.url || "https://i.ytimg.com/vi/" + video.id + "/hqdefault.jpg",
+                  duration: parseDuration(video.contentDetails?.duration),
+                  channelKey: channel.key
+                });
+                if (results.length >= limit) break;
+              }
+            }
+            pageToken = page.nextPageToken || "";
+            if (!pageToken || !(page.items || []).length) break;
+          }
+        }
+        return jsonResponse({ ok: true, fetched: results.length, items: results }, 200, corsHeaders);
+      } catch (error) {
+        return jsonResponse({ error: error.message || "Gagal mengambil lagu dari channel." }, 502, corsHeaders);
+      }
+    }
+
     // Endpoint 3: Health Check / Status Konfigurasi
     if (url.pathname === "/api/status") {
       return jsonResponse({
