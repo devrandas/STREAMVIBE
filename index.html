@@ -486,6 +486,17 @@
                                 </button>
                             </form>
 
+                            <div class="sv-surface border rounded-2xl p-5 space-y-4">
+                                <div class="flex flex-wrap items-start justify-between gap-3"><div><h3 class="text-base font-bold"><i class="fab fa-youtube text-red-500 mr-2"></i>Generate Lagu dari Channel YouTube</h3><p class="text-xs sv-muted mt-1">Ambil video channel dan masukkan otomatis ke daftar lagu kustom.</p></div><span class="text-[10px] font-bold rounded-full px-2.5 py-1 bg-yellow-400/15 text-yellow-500">MAKS. 1.000 LAGU</span></div>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                    <label class="text-xs space-y-1.5"><span class="font-semibold">Sumber channel</span><select id="admin-generate-channel" class="w-full sv-surface-2 border rounded-xl px-3 py-2.5"><option value="all">Semua channel terdaftar</option><option value="rockersenja">Rocker Senja</option><option value="denska69">DENSKA69</option><option value="lambedowerremix">Lambe Dower Remix</option><option value="purbalinkmedia">Purbalink Media</option><option value="channel-ucsikx">Musik Pilihan 1</option><option value="channel-uclzi">Musik Pilihan 2</option><option value="langitmusic90fm">Langit Music 90FM</option></select></label>
+                                    <label class="text-xs space-y-1.5"><span class="font-semibold">Jumlah lagu (maksimal 1.000)</span><input id="admin-generate-limit" type="number" min="1" max="1000" value="100" class="w-full sv-surface-2 border rounded-xl px-3 py-2.5"></label>
+                                    <div class="flex items-end"><button id="admin-generate-button" type="button" onclick="generateChannelTracks()" class="w-full bg-yellow-400 hover:bg-yellow-300 text-black font-extrabold rounded-xl px-4 py-2.5 text-xs"><i class="fas fa-wand-magic-sparkles mr-1"></i> Generate Lagu</button></div>
+                                </div>
+                                <div id="admin-generate-status" class="hidden text-xs rounded-xl p-3 sv-surface-2" role="status" aria-live="polite"></div>
+                                <p class="text-[11px] sv-muted">Judul dan artis diambil dari metadata YouTube. Genre otomatis diperkirakan dari kata kunci judul.</p>
+                            </div>
+
                             <div class="sv-surface border rounded-2xl p-5 space-y-3">
                                 <div class="flex items-center justify-between">
                                     <h3 class="text-base font-bold">Daftar Lagu Kustom Admin</h3>
@@ -821,6 +832,67 @@
                         </div>
                     </div>
                 `).join('');
+            }
+        }
+
+        function inferMusicGenre(title = '') {
+            const value = String(title).toLowerCase();
+            const rules = [
+                ['Slow Rock Melayu', /slow rock|rock ballad|rock melayu|rock kapak|rock malaysia/],
+                ['Dangdut', /dangdut|koplo|campursari/],
+                ['Remix / DJ', /remix|dj |dj-|jedag|funkot|breakbeat/],
+                ['Relaksasi / Instrumental', /relax|relaks|instrumental|ambient|piano|study|sleep/],
+                ['Religi', /religi|islami|sholawat|qosidah|nasheed/],
+                ['Hip-hop / Rap', /hip.?hop|rap|trap/],
+                ['Akustik', /akustik|acoustic/],
+                ['Reggae / Ska', /reggae|ska|rocksteady/],
+                ['Karaoke', /karaoke|minus one/],
+                ['Pop Indonesia', /pop|indonesia/]
+            ];
+            return rules.find(([genre, pattern]) => pattern.test(value))?.[0] || 'Musik lainnya';
+        }
+
+        async function generateChannelTracks() {
+            const button = document.getElementById('admin-generate-button');
+            const status = document.getElementById('admin-generate-status');
+            const limitInput = document.getElementById('admin-generate-limit');
+            const channel = document.getElementById('admin-generate-channel').value;
+            const limit = Math.max(1, Math.min(1000, Number.parseInt(limitInput.value, 10) || 1));
+            limitInput.value = limit;
+            if (!adminSessionToken || !(await verifyAdminSession())) {
+                showToast('Sesi admin berakhir. Silakan login kembali.', 'error');
+                openAdminLogin();
+                return;
+            }
+            button.disabled = true;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Mengambil lagu...';
+            status.classList.remove('hidden');
+            status.textContent = 'Menghubungi YouTube dan mengambil metadata channel...';
+            try {
+                const response = await fetch(workerBaseUrl + '/api/admin/generate-channel-tracks', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + adminSessionToken },
+                    body: JSON.stringify({ channel, limit })
+                });
+                const data = await response.json();
+                if (!response.ok || !data.ok) throw new Error(data.error || 'Generate lagu gagal.');
+                const existing = new Set(customTracks.map(track => 'youtube:' + track.id));
+                const imported = (data.items || []).filter(item => !existing.has('youtube:' + item.id)).map(item => ({
+                    ...item, source: 'youtube', genre: item.genre || inferMusicGenre(item.title),
+                    cover: item.cover || 'https://i.ytimg.com/vi/' + item.id + '/hqdefault.jpg'
+                }));
+                customTracks = [...imported, ...customTracks];
+                localStorage.setItem('streamvibe_admin_tracks', JSON.stringify(customTracks));
+                renderTracks(allAvailableTracks(), 'tracks-grid');
+                renderAdminDashboard();
+                status.textContent = 'Selesai: ' + imported.length + ' lagu baru ditambahkan dari ' + (data.fetched || 0) + ' video ditemukan.';
+                showToast(imported.length + ' lagu berhasil digenerate ke daftar kustom.', 'success');
+            } catch (error) {
+                status.textContent = error.message || 'Terjadi kesalahan saat generate.';
+                showToast(status.textContent, 'error');
+            } finally {
+                button.disabled = false;
+                button.innerHTML = '<i class="fas fa-wand-magic-sparkles mr-1"></i> Generate Lagu';
             }
         }
 
