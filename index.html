@@ -7,7 +7,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="StreamVibe">
-    <link rel="manifest" id="pwa-manifest-link">
+    <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+    <link rel="manifest" href="/manifest.json">
     <title>StreamVibe - Multi-Platform Music Streaming</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -112,9 +114,17 @@
         .sv-surface { background-color: var(--sv-surface); color: var(--sv-text); border-color: var(--sv-border); }
         .sv-surface-2 { background-color: var(--sv-surface-2); color: var(--sv-text); border-color: var(--sv-border); }
         .sv-muted { color: var(--sv-muted); }
+        #app-splash {
+            position: fixed; inset: 0; z-index: 10000;
+            background: #000 url('/assets/splash-screen.webp') center center / cover no-repeat;
+            opacity: 1; visibility: visible;
+            transition: opacity .45s ease, visibility .45s ease;
+        }
+        #app-splash.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
     </style>
 </head>
 <body class="font-sans antialiased selection:bg-yellow-400 selection:text-black overflow-x-hidden" style="background-color: var(--sv-bg); color: var(--sv-text);">
+    <div id="app-splash" aria-label="StreamVibe" role="img"></div>
 
     <!-- Container Utama -->
     <div class="flex flex-col h-screen">
@@ -127,9 +137,7 @@
                 <div class="overflow-y-auto pr-1">
                     <!-- Logo -->
                     <div class="flex items-center gap-2.5 mb-6 px-3 cursor-pointer" onclick="switchWorkspace('user'); switchTab('discover')">
-                        <div class="w-8 h-8 rounded-full bg-yellow-400 flex items-center justify-center shadow-lg shadow-yellow-500/30">
-                            <i class="fas fa-play text-black text-xs ml-0.5"></i>
-                        </div>
+                        <img src="/assets/icon-192.webp" alt="StreamVibe" class="w-9 h-9 rounded-xl object-cover shadow-lg shadow-yellow-500/20">
                         <span class="text-xl font-black tracking-tight">Music</span>
                         <span class="text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-yellow-400 text-black">Vibe</span>
                     </div>
@@ -210,9 +218,7 @@
                 <header class="sticky top-0 z-20 sv-surface/90 backdrop-blur-md border-b px-4 md:px-10 py-3.5 flex flex-wrap items-center justify-between gap-3">
                     <!-- Mobile Logo -->
                     <div class="flex items-center gap-2 md:hidden" onclick="switchWorkspace('user'); switchTab('discover')">
-                        <div class="w-7 h-7 rounded-full bg-yellow-400 flex items-center justify-center">
-                            <i class="fas fa-play text-black text-[9px] ml-0.5"></i>
-                        </div>
+                        <img src="/assets/icon-192.webp" alt="StreamVibe" class="w-8 h-8 rounded-lg object-cover">
                         <span class="font-black text-lg">Music</span>
                     </div>
 
@@ -1336,32 +1342,15 @@
         }
 
         function initPWA() {
-            const manifest = {
-                name: "StreamVibe Music",
-                short_name: "StreamVibe",
-                description: "Aplikasi streaming musik YouTube",
-                start_url: ".",
-                display: "standalone",
-                background_color: "#030303",
-                theme_color: "#030303",
-                icons: [
-                    {
-                        src: "https://placehold.co/192x192/dc2626/ffffff?text=SV",
-                        sizes: "192x192",
-                        type: "image/png"
-                    },
-                    {
-                        src: "https://placehold.co/512x512/dc2626/ffffff?text=SV",
-                        sizes: "512x512",
-                        type: "image/png"
-                    }
-                ]
-            };
-            const stringManifest = JSON.stringify(manifest);
-            const blob = new Blob([stringManifest], { type: 'application/json' });
-            const manifestURL = URL.createObjectURL(blob);
-            document.getElementById('pwa-manifest-link').setAttribute('href', manifestURL);
+            // PWA manifest and icon assets are served as static files.
         }
+
+        window.addEventListener('load', () => {
+            window.setTimeout(() => {
+                const splash = document.getElementById('app-splash');
+                if (splash) splash.classList.add('is-hidden');
+            }, 900);
+        });
 
         function switchTab(tab) {
             document.querySelectorAll('.nav-btn').forEach(btn => {
