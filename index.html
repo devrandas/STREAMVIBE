@@ -375,10 +375,7 @@
                             <section class="space-y-4">
                                 <div class="flex items-center justify-between">
                                     <h2 class="text-2xl md:text-3xl font-bold">Album untuk kamu</h2>
-                                    <button onclick="loadDeezerAlbum('302127')" class="px-3.5 py-1.5 rounded-full bg-yellow-400/20 hover:bg-yellow-400/30 border border-yellow-400 text-xs font-bold transition flex items-center gap-1.5">
-                                        <i class="fas fa-compact-disc"></i> Buka Album Discovery
-                                    </button>
-                                </div>
+                                                        </div>
                                 <div id="trending-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4"></div>
                             </section>
 
@@ -386,10 +383,7 @@
                             <section class="space-y-4">
                                 <div class="flex items-center justify-between">
                                     <h2 class="text-2xl md:text-3xl font-bold">Kompilasi untuk Anda</h2>
-                                    <button onclick="switchTab('joox-alt')" class="px-3.5 py-1.5 rounded-full border hover:border-yellow-400 text-xs font-semibold transition">
-                                        Selengkapnya
-                                    </button>
-                                </div>
+                                                        </div>
                                 <div id="mix-cards-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
                                     <div onclick="filterByCategory('Pop Indonesia 2000an', null)" class="cursor-pointer group space-y-2">
                                         <div class="relative aspect-square rounded-lg overflow-hidden bg-zinc-900 flex items-end p-3 border border-yellow-400/40">
@@ -623,10 +617,6 @@
             <button onclick="switchWorkspace('user'); switchTab('youtube')" class="flex flex-col items-center justify-center sv-muted text-[10px] gap-1">
                 <i class="fas fa-compass text-base"></i>
                 <span>Eksplorasi</span>
-            </button>
-            <button onclick="switchWorkspace('user'); switchTab('joox-alt')" class="flex flex-col items-center justify-center sv-muted text-[10px] gap-1">
-                <i class="fas fa-compact-disc text-base"></i>
-                <span>Deezer</span>
             </button>
             <button onclick="switchWorkspace('admin')" class="flex flex-col items-center justify-center sv-muted text-[10px] gap-1">
                 <i class="fas fa-user-shield text-base"></i>
@@ -867,12 +857,8 @@
             if (!title || !artist || !rawId) return;
 
             let cover = 'https://placehold.co/300x300/121215/eab308?text=Custom';
-            let previewUrl = '';
             if (source === 'youtube') {
                 cover = `https://i.ytimg.com/vi/${rawId}/hqdefault.jpg`;
-            } else if (source === 'deezer') {
-                previewUrl = rawId;
-            }
 
             customTracks.unshift({
                 id: `custom_${Date.now()}`,
@@ -880,7 +866,6 @@
                 title,
                 artist,
                 cover,
-                previewUrl,
                 duration: 0
             });
             localStorage.setItem('streamvibe_admin_tracks', JSON.stringify(customTracks));
@@ -1023,7 +1008,6 @@
             renderAdminDashboard();
 
             initPWA();
-            fetchTopHits();
 
             fetchYouTubeTrendingMusic();
         });
@@ -1215,29 +1199,6 @@
             }
         }
 
-        function fetchDeezerJSONP(url) {
-            return new Promise((resolve, reject) => {
-                const callbackName = 'dz_cb_' + Math.round(100000 * Math.random());
-                const script = document.createElement('script');
-                
-                window[callbackName] = function(data) {
-                    delete window[callbackName];
-                    document.body.removeChild(script);
-                    resolve(data);
-                };
-
-                const separator = url.includes('?') ? '&' : '?';
-                script.src = `${url}${separator}output=jsonp&callback=${callbackName}`;
-                script.onerror = (err) => {
-                    delete window[callbackName];
-                    document.body.removeChild(script);
-                    reject(err);
-                };
-                document.body.appendChild(script);
-            });
-        }
-
-        let topHitsTracks = [];
         let ytTrendingTracks = [];
 
         async function fetchYouTubeTrendingMusic() {
@@ -1271,58 +1232,6 @@
                 sectionTitle.textContent = 'Mix lagu';
                 console.error('Gagal memuat trending YouTube:', err);
                 showToast('Gagal memuat musik terbaru dari YouTube.', 'error');
-            }
-        }
-
-        async function fetchTopHits() {
-            try {
-                const data = await fetchDeezerJSONP('https://api.deezer.com/search?q=Pop%20Indonesia&limit=15');
-                if (data && data.data) {
-                    topHitsTracks = data.data.map(item => ({
-                        id: 'deezer_' + item.id,
-                        source: 'deezer',
-                        title: item.title,
-                        artist: item.artist.name,
-                        cover: item.album.cover_medium || item.album.cover,
-                        previewUrl: item.preview,
-                        duration: item.duration || 0
-                    }));
-                    renderHorizontalGridList(topHitsTracks.slice(0, 12), 'quick-picks-grid');
-                    renderHorizontalGridList([...topHitsTracks].reverse().slice(0, 12), 'popular-indonesia-grid');
-                    renderTracks(topHitsTracks.slice(0, 10), 'trending-grid');
-                }
-            } catch (e) {
-                console.log('Gagal memuat Musik Indonesia dari Deezer');
-            }
-        }
-
-        async function loadDeezerAlbum(albumId) {
-            const sectionTitle = document.getElementById('section-title');
-            sectionTitle.innerHTML = 'Memuat Album Deezer... <i class="fas fa-spinner fa-spin text-sm text-purple-500 ml-2"></i>';
-            showToast('Mengambil daftar lagu album terbaru dari Deezer API...', 'info');
-
-            try {
-                const data = await fetchDeezerJSONP(`https://api.deezer.com/album/${albumId}`);
-                if (data && data.tracks && data.tracks.data) {
-                    const albumTracks = data.tracks.data.map(item => ({
-                        id: 'deezer_' + item.id,
-                        source: 'deezer',
-                        title: item.title,
-                        artist: item.artist.name || data.artist.name,
-                        cover: data.cover_medium || data.cover,
-                        previewUrl: item.preview
-                    }));
-                    
-                    sectionTitle.textContent = `Album: ${data.title} — ${data.artist.name}`;
-                    renderTracks(albumTracks, 'tracks-grid');
-                    currentQueue = [...albumTracks];
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                    showToast(`Berhasil memuat ${albumTracks.length} lagu dari album ${data.title}!`, 'success');
-                }
-            } catch (err) {
-                sectionTitle.textContent = 'Mix lagu';
-                console.error('Gagal memuat album Deezer:', err);
-                showToast('Gagal memuat album dari Deezer API.', 'error');
             }
         }
 
