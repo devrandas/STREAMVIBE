@@ -15,8 +15,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Font Awesome untuk Ikon -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- SoundCloud Widget API -->
-    <script src="https://w.soundcloud.com/player/api.js"></script>
     
     <script>
         tailwind.config = {
@@ -154,12 +152,6 @@
                         <button onclick="switchTab('youtube')" id="nav-youtube" class="nav-btn w-full flex items-center gap-4 px-3.5 py-2.5 rounded-xl sv-muted hover:bg-yellow-400/15 font-medium text-sm transition">
                             <i class="fas fa-compass w-5 text-base text-yellow-400"></i> Eksplorasi
                         </button>
-                        <button onclick="switchTab('soundcloud')" id="nav-soundcloud" class="nav-btn w-full flex items-center gap-4 px-3.5 py-2.5 rounded-xl sv-muted hover:bg-yellow-400/15 font-medium text-sm transition">
-                            <i class="fab fa-soundcloud w-5 text-base text-orange-500"></i> SoundCloud
-                        </button>
-                        <button onclick="switchTab('joox-alt')" id="nav-joox-alt" class="nav-btn w-full flex items-center gap-4 px-3.5 py-2.5 rounded-xl sv-muted hover:bg-yellow-400/15 font-medium text-sm transition">
-                            <i class="fas fa-compact-disc w-5 text-base text-yellow-500"></i> Deezer Charts
-                        </button>
                     </nav>
 
                     <!-- Menu Sidebar Khusus Dashboard Admin Terpisah -->
@@ -228,14 +220,9 @@
                     <form onsubmit="handleSearch(event)" class="flex-1 max-w-2xl flex items-center gap-2">
                         <div class="relative flex-1">
                             <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 sv-muted text-sm"></i>
-                            <input type="text" id="search-input" placeholder="Telusuri lagu, album, artis, atau tempel link YouTube/SoundCloud" 
+                            <input type="text" id="search-input" placeholder="Cari lagu, album, artis, atau tempel link YouTube" 
                                 class="w-full sv-surface-2 border focus:border-yellow-400 rounded-lg py-2.5 pl-11 pr-4 text-sm placeholder-zinc-400 focus:outline-none transition">
                         </div>
-                        <select id="search-source" class="hidden sm:block sv-surface-2 border rounded-lg py-2.5 px-3 text-xs focus:outline-none">
-                            <option value="all">Semua</option>
-                            <option value="youtube">YouTube</option>
-                            <option value="deezer">Deezer</option>
-                        </select>
                         <button type="submit" class="bg-yellow-400 text-black hover:bg-yellow-300 px-4 py-2.5 rounded-lg text-xs font-bold transition">
                             Cari
                         </button>
@@ -506,10 +493,8 @@
                                 <input type="text" id="admin-track-artist" required placeholder="Nama Artis" class="sv-surface-2 border rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-yellow-400">
                                 <select id="admin-track-source" class="sv-surface-2 border rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-yellow-400">
                                     <option value="youtube">YouTube (ID Video)</option>
-                                    <option value="soundcloud">SoundCloud (URL)</option>
-                                    <option value="deezer">Deezer / MP3 Preview URL</option>
                                 </select>
-                                <input type="text" id="admin-track-id" required placeholder="ID YT / URL SC / URL MP3" class="sv-surface-2 border rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-yellow-400">
+                                <input type="text" id="admin-track-id" required placeholder="ID Video YouTube" class="sv-surface-2 border rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-yellow-400">
                                 <button type="submit" class="bg-yellow-400 hover:bg-yellow-300 text-black font-extrabold rounded-xl px-4 py-2.5 text-xs transition">
                                     <i class="fas fa-plus mr-1"></i> Tambah Lagu
                                 </button>
@@ -566,9 +551,6 @@
         <!-- Hidden Media Players (Engine Pemutar Audio) -->
         <div class="fixed -left-[9999px] -top-[9999px] w-64 h-64 pointer-events-none opacity-0">
             <div id="yt-player-container"></div>
-            <iframe id="sc-widget-iframe" width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay" 
-                src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/293&auto_play=false"></iframe>
-            <audio id="html5-audio-player" crossorigin="anonymous"></audio>
         </div>
 
         <!-- Bottom Music Player Bar -->
@@ -679,13 +661,6 @@
                     <p id="yt-worker-status" class="text-xs font-semibold text-amber-400">Memeriksa konfigurasi Worker...</p>
                 </div>
 
-                <div class="sv-surface-2 p-4 rounded-xl border space-y-2 text-xs">
-                    <p class="font-semibold"><i class="fas fa-info-circle text-yellow-400 mr-1"></i> Status Platform Lainnya:</p>
-                    <ul class="list-disc list-inside sv-muted space-y-1">
-                        <li><strong>SoundCloud:</strong> Berjalan otomatis menggunakan <em>Widget API</em> tanpa perlu API Key.</li>
-                        <li><strong>Deezer API (Alternatif JOOX):</strong> Terhubung langsung ke <code>api.deezer.com</code> menggunakan JSONP.</li>
-                    </ul>
-                </div>
             </div>
 
             <div class="flex justify-end gap-2 pt-2">
@@ -704,8 +679,6 @@
         // ==========================================
         let ytPlayer = null;
         let isYtReady = false;
-        let scWidget = null;
-        const html5Audio = document.getElementById('html5-audio-player');
 
         let currentTrack = null;
         let currentQueue = [];
@@ -730,28 +703,12 @@
                 duration: 0
             },
             {
-                id: 'https://soundcloud.com/nocopyrightsounds/elektronomia-sky-high-ncs-release',
-                source: 'soundcloud',
-                title: 'Sky High [NCS Release]',
-                artist: 'Elektronomia',
-                cover: 'https://i1.sndcdn.com/artworks-000199665895-80s5x1-t500x500.jpg',
-                duration: 238
-            },
-            {
                 id: '5qap5aO4i9A',
                 source: 'youtube',
                 title: 'Chillhop Radio - jazzy & lofi hip hop beats',
                 artist: 'Chillhop Music',
                 cover: 'https://i.ytimg.com/vi/5qap5aO4i9A/hqdefault.jpg',
                 duration: 0
-            },
-            {
-                id: 'https://soundcloud.com/alanwalker/alan-walker-fade',
-                source: 'soundcloud',
-                title: 'Fade (Original Mix)',
-                artist: 'Alan Walker',
-                cover: 'https://i1.sndcdn.com/artworks-000097683295-x7k0t8-t500x500.jpg',
-                duration: 260
             },
             {
                 id: 'DWcJFNfaw9c',
@@ -761,14 +718,6 @@
                 cover: 'https://i.ytimg.com/vi/DWcJFNfaw9c/hqdefault.jpg',
                 duration: 3600
             },
-            {
-                id: 'https://soundcloud.com/monstercat/pegboard-nerds-disconnec',
-                source: 'soundcloud',
-                title: 'Disconnected',
-                artist: 'Pegboard Nerds',
-                cover: 'https://i1.sndcdn.com/artworks-000027762987-1w6s9b-t500x500.jpg',
-                duration: 245
-            }
         ];
 
         function allAvailableTracks() {
@@ -1027,7 +976,7 @@
         }
 
         // ==========================================
-        // INISIALISASI PLAYER (YOUTUBE & SOUNDCLOUD)
+        // INISIALISASI PLAYER YOUTUBE
         // ==========================================
         function onYouTubeIframeAPIReady() {
             ytPlayer = new YT.Player('yt-player-container', {
@@ -1060,17 +1009,6 @@
         }
 
         window.addEventListener('DOMContentLoaded', () => {
-            const scIframe = document.getElementById('sc-widget-iframe');
-            scWidget = SC.Widget(scIframe);
-            
-            scWidget.bind(SC.Widget.Events.PLAY, () => setPlayingState(true));
-            scWidget.bind(SC.Widget.Events.PAUSE, () => setPlayingState(false));
-            scWidget.bind(SC.Widget.Events.FINISH, () => playNext());
-
-            html5Audio.addEventListener('play', () => setPlayingState(true));
-            html5Audio.addEventListener('pause', () => setPlayingState(false));
-            html5Audio.addEventListener('ended', () => playNext());
-
             applyThemeMode(themeMode);
             updateApiStatusUI();
             checkWorkerStatus();
@@ -1097,11 +1035,6 @@
             if (isYtReady && ytPlayer && typeof ytPlayer.stopVideo === 'function') {
                 ytPlayer.stopVideo();
             }
-            if (scWidget) {
-                scWidget.pause();
-            }
-            html5Audio.pause();
-            html5Audio.currentTime = 0;
             clearInterval(progressInterval);
         }
 
@@ -1127,20 +1060,6 @@
                     ytPlayer.setVolume(vol);
                     ytPlayer.loadVideoById(track.id);
                 } 
-                else if (track.source === 'soundcloud') {
-                    scWidget.load(track.id, {
-                        auto_play: true,
-                        callback: () => {
-                            scWidget.setVolume(vol);
-                        }
-                    });
-                } 
-                else if (track.source === 'deezer') {
-                    html5Audio.src = track.previewUrl;
-                    html5Audio.volume = vol / 100;
-                    html5Audio.play();
-                }
-
                 startProgressTracker();
             } catch (err) {
                 console.error(err);
@@ -1156,10 +1075,6 @@
 
             if (currentTrack.source === 'youtube' && isYtReady) {
                 isPlaying ? ytPlayer.pauseVideo() : ytPlayer.playVideo();
-            } else if (currentTrack.source === 'soundcloud' && scWidget) {
-                scWidget.toggle();
-            } else if (currentTrack.source === 'deezer') {
-                isPlaying ? html5Audio.pause() : html5Audio.play();
             }
         }
 
@@ -1181,8 +1096,6 @@
 
         function setVolume(val) {
             if (isYtReady && ytPlayer) ytPlayer.setVolume(val);
-            if (scWidget) scWidget.setVolume(val);
-            html5Audio.volume = val / 100;
 
             const icon = document.getElementById('volume-icon');
             if (val == 0) icon.className = 'fas fa-volume-mute text-red-400';
@@ -1206,12 +1119,6 @@
             if (currentTrack.source === 'youtube' && isYtReady) {
                 const dur = ytPlayer.getDuration();
                 if (dur) ytPlayer.seekTo((percent / 100) * dur, true);
-            } else if (currentTrack.source === 'soundcloud' && scWidget) {
-                scWidget.getDuration((dur) => {
-                    scWidget.seekTo((percent / 100) * dur);
-                });
-            } else if (currentTrack.source === 'deezer' && html5Audio.duration) {
-                html5Audio.currentTime = (percent / 100) * html5Audio.duration;
             }
         }
 
@@ -1224,14 +1131,6 @@
                     const curr = ytPlayer.getCurrentTime() || 0;
                     const dur = ytPlayer.getDuration() || 0;
                     updateProgressUI(curr, dur);
-                } else if (currentTrack.source === 'soundcloud' && scWidget) {
-                    scWidget.getPosition((currMs) => {
-                        scWidget.getDuration((durMs) => {
-                            updateProgressUI(currMs / 1000, durMs / 1000);
-                        });
-                    });
-                } else if (currentTrack.source === 'deezer') {
-                    updateProgressUI(html5Audio.currentTime, html5Audio.duration || 30);
                 }
             }, 1000);
         }
@@ -1242,23 +1141,9 @@
         async function handleSearch(e) {
             e.preventDefault();
             const query = document.getElementById('search-input').value.trim();
-            const source = document.getElementById('search-source').value;
+            const source = 'youtube';
 
             if (!query) return;
-
-            if (query.includes('soundcloud.com/')) {
-                const scTrack = {
-                    id: query,
-                    source: 'soundcloud',
-                    title: 'SoundCloud Track (Direct Link)',
-                    artist: query.split('/')[3] || 'SoundCloud Artist',
-                    cover: 'https://placehold.co/300x300/f97316/ffffff?text=SoundCloud',
-                    duration: 0
-                };
-                playTrack(scTrack, [scTrack]);
-                showToast('Memutar tautan SoundCloud langsung!', 'success');
-                return;
-            }
 
             const ytMatch = query.match(/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/);
             if (ytMatch && ytMatch[1]) {
@@ -1300,7 +1185,7 @@
 
             let combinedResults = [];
 
-            if (source === 'all' || source === 'youtube') {
+            if (source === 'youtube') {
                 try {
                         const ytRes = await fetch(`${workerBaseUrl}/api/yt-search?q=${encodeURIComponent(query)}`);
                         const ytData = await ytRes.json();
@@ -1323,29 +1208,10 @@
                 }
             }
 
-            if (source === 'all' || source === 'deezer') {
-                try {
-                    const deezerData = await fetchDeezerJSONP(`https://api.deezer.com/search?q=${encodeURIComponent(query)}&limit=8`);
-                    if (deezerData && deezerData.data) {
-                        const mappedDeezer = deezerData.data.map(item => ({
-                            id: 'deezer_' + item.id,
-                            source: 'deezer',
-                            title: item.title,
-                            artist: item.artist.name,
-                            cover: item.album.cover_medium || item.album.cover,
-                            previewUrl: item.preview
-                        }));
-                        combinedResults.push(...mappedDeezer);
-                    }
-                } catch (err) {
-                    console.error('Deezer Search Error:', err);
-                }
-            }
-
             if (combinedResults.length > 0) {
                 renderTracks(combinedResults, 'search-results-grid');
             } else {
-                resultsGrid.innerHTML = `<div class="col-span-full py-10 text-center text-gray-400"><p>Tidak ada hasil ditemukan. Coba kata kunci lain atau tempel tautan YouTube/SoundCloud langsung.</p></div>`;
+                resultsGrid.innerHTML = `<div class="col-span-full py-10 text-center text-gray-400"><p>Tidak ada hasil ditemukan. Coba kata kunci lain atau tempel tautan YouTube.</p></div>`;
             }
         }
 
@@ -1563,7 +1429,7 @@
             const manifest = {
                 name: "StreamVibe Music",
                 short_name: "StreamVibe",
-                description: "Aplikasi Streaming Musik Multi-Platform (YouTube, SoundCloud, Deezer)",
+                description: "Aplikasi streaming musik YouTube",
                 start_url: ".",
                 display: "standalone",
                 background_color: "#030303",
@@ -1616,19 +1482,6 @@
                 sectionTitle.textContent = 'Eksplorasi YouTube Music';
                 renderTracks(ytList, 'tracks-grid');
                 currentQueue = [...ytList];
-            } else if (tab === 'soundcloud') {
-                const scList = curatedTracks.filter(t => t.source === 'soundcloud');
-                sectionTitle.textContent = 'Pilihan SoundCloud';
-                renderTracks(scList, 'tracks-grid');
-                currentQueue = [...scList];
-            } else if (tab === 'joox-alt') {
-                sectionTitle.textContent = 'Deezer Charts Indonesia';
-                if (topHitsTracks.length > 0) {
-                    renderTracks(topHitsTracks, 'tracks-grid');
-                    currentQueue = [...topHitsTracks];
-                } else {
-                    fetchTopHits();
-                }
             }
         }
 
@@ -1754,10 +1607,6 @@
         function getSourceBadge(source) {
             if (source === 'youtube') {
                 return { label: 'YouTube', icon: 'fab fa-youtube', classes: 'bg-yellow-400 text-black' };
-            } else if (source === 'soundcloud') {
-                return { label: 'SoundCloud', icon: 'fab fa-soundcloud', classes: 'bg-orange-500 text-white' };
-            } else {
-                return { label: 'Deezer', icon: 'fas fa-compact-disc', classes: 'bg-zinc-900 text-yellow-400 border border-yellow-400/50' };
             }
         }
 
