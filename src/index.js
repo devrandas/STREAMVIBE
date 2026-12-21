@@ -106,7 +106,7 @@ export default {
             duration: parseDuration(video.contentDetails.duration),
             channelKey: channel.key
           }));
-          return { ...channel, items };
+          return { ...channel, name: channelItem.snippet?.title || channel.name, items };
         }));
         const longTracks = (groups.find(group => group.key === "langitmusic90fm")?.items || []).filter(track => track.duration >= 1200);
         const allItems = groups.flatMap(group => group.items);
