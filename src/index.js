@@ -12,13 +12,35 @@ export default {
 
     const corsHeaders = {
       "Access-Control-Allow-Origin": allowedOrigin,
-      "Access-Control-Allow-Methods": "GET, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization",
     };
 
     // Tangani preflight CORS
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: corsHeaders });
+    }
+
+
+    // Admin login: password tetap berada di Cloudflare Secret, bukan di browser.
+    if (url.pathname === "/api/admin/login" && request.method === "POST") {
+      if (!env.ADMIN_PASSWORD) return jsonResponse({ error: "ADMIN_PASSWORD belum dipasang sebagai Cloudflare Secret." }, 503, corsHeaders);
+      try {
+        const body = await request.json();
+        if (typeof body.password !== "string" || body.password.length > 256 || body.password !== env.ADMIN_PASSWORD) {
+          return jsonResponse({ error: "Password admin tidak benar." }, 401, corsHeaders);
+        }
+        const token = await createAdminToken(env.ADMIN_PASSWORD);
+        return jsonResponse({ ok: true, token, expiresIn: 43200 }, 200, corsHeaders);
+      } catch (_) {
+        return jsonResponse({ error: "Permintaan login tidak valid." }, 400, corsHeaders);
+      }
+    }
+
+    if (url.pathname === "/api/admin/verify" && request.method === "GET") {
+      const token = (request.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+      const valid = env.ADMIN_PASSWORD && await verifyAdminToken(token, env.ADMIN_PASSWORD);
+      return jsonResponse({ ok: Boolean(valid) }, valid ? 200 : 401, corsHeaders);
     }
 
     // Endpoint 1: Trending Musik YouTube
@@ -153,6 +175,38 @@ export default {
     return jsonResponse({ error: "Endpoint tidak ditemukan." }, 404, corsHeaders);
   },
 };
+
+
+async function createAdminToken(secret) {
+  const payload = base64UrlEncode(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 43200, scope: "admin" }));
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const signature = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(payload));
+  return payload + "." + base64UrlEncode(new Uint8Array(signature));
+}
+
+async function verifyAdminToken(token, secret) {
+  try {
+    const [payload, signature] = token.split(".");
+    if (!payload || !signature) return false;
+    const data = JSON.parse(new TextDecoder().decode(base64UrlDecode(payload)));
+    if (data.scope !== "admin" || !Number.isFinite(data.exp) || data.exp < Math.floor(Date.now() / 1000)) return false;
+    const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
+    return await crypto.subtle.verify("HMAC", key, base64UrlDecode(signature), new TextEncoder().encode(payload));
+  } catch (_) { return false; }
+}
+
+function base64UrlEncode(value) {
+  const bytes = typeof value === "string" ? new TextEncoder().encode(value) : value;
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
+}
+
+function base64UrlDecode(value) {
+  const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
+  const binary = atob(base64 + "=".repeat((4 - base64.length % 4) % 4));
+  return Uint8Array.from(binary, char => char.charCodeAt(0));
+}
 
 function jsonResponse(payload, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(payload), {
