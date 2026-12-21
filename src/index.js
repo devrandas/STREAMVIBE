@@ -1,6 +1,6 @@
 /**
  * StreamVibe Cloudflare Worker
- * Menyediakan endpoint proxy ringan untuk YouTube Data API v3 & MusicAPI
+ * Menyediakan endpoint proxy ringan untuk YouTube Data API v3
  * agar API Key / Secret tetap aman di sisi server.
  */
 
@@ -67,10 +67,10 @@ export default {
         ok: true,
         region: env.DEFAULT_REGION || "ID",
         hasYoutubeKey: Boolean(env.YOUTUBE_API_KEY),
-        hasMusicApiSecret: Boolean(env.MUSICAPI_SECRET),
       }, 200, corsHeaders);
     }
 
+    if (env.ASSETS) return env.ASSETS.fetch(request);
     return jsonResponse({ error: "Endpoint tidak ditemukan." }, 404, corsHeaders);
   },
 };
