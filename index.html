@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#030303">
+    <meta name="theme-color" id="meta-theme-color" content="#09090b">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="StreamVibe">
@@ -28,14 +28,15 @@
                     },
                     colors: {
                         brand: {
-                            500: '#10b981', // Emerald
-                            600: '#059669',
+                            400: '#facc15', // Amber/Yellow
+                            500: '#eab308', // Gold Yellow
+                            600: '#ca8a04',
                         },
                         dark: {
                             900: '#09090b',
-                            800: '#18181b',
-                            700: '#27272a',
-                            600: '#3f3f46',
+                            800: '#141417',
+                            700: '#222226',
+                            600: '#33333a',
                         }
                     }
                 }
@@ -43,20 +44,20 @@
         }
     </script>
     <style>
-        /* Custom Scrollbar ala YouTube Music */
+        /* Custom Scrollbar Kuning-Hitam */
         ::-webkit-scrollbar {
             width: 8px;
             height: 8px;
         }
         ::-webkit-scrollbar-track {
-            background: #030303;
+            background: var(--sv-scroll-track, #09090b);
         }
         ::-webkit-scrollbar-thumb {
-            background: #282828;
+            background: #eab308;
             border-radius: 4px;
         }
         ::-webkit-scrollbar-thumb:hover {
-            background: #3f3f3f;
+            background: #facc15;
         }
         .no-scrollbar::-webkit-scrollbar {
             display: none;
@@ -73,22 +74,49 @@
         }
         .eq-bar {
             width: 3px;
-            background-color: #ffffff;
+            background-color: #eab308;
             border-radius: 2px;
             animation: equalize 0.8s infinite ease-in-out;
         }
         .eq-bar:nth-child(2) { animation-delay: 0.2s; }
         .eq-bar:nth-child(3) { animation-delay: 0.4s; }
 
-        /* Ambient Background ala YouTube Music */
-        .ytm-ambient-bg {
-            background: radial-gradient(ellipse 80% 50% at 20% 0%, rgba(160, 20, 40, 0.32), transparent 60%),
-                        radial-gradient(ellipse 60% 40% at 80% 10%, rgba(25, 65, 130, 0.25), transparent 60%),
-                        #030303;
+        /* Dual Mode Tokens: Kuning - Hitam (Default Gelap) & Kuning - Terang */
+        :root,
+        html.dark {
+            --sv-bg: #09090b;
+            --sv-surface: #121215;
+            --sv-surface-2: #1c1c21;
+            --sv-border: rgba(250, 204, 21, 0.16);
+            --sv-text: #fafafa;
+            --sv-muted: #a1a1aa;
+            --sv-accent: #eab308;
+            --sv-accent-ink: #09090b;
+            --sv-scroll-track: #09090b;
         }
+        html.light {
+            --sv-bg: #fffbeb;
+            --sv-surface: #ffffff;
+            --sv-surface-2: #fef3c7;
+            --sv-border: rgba(24, 24, 27, 0.16);
+            --sv-text: #09090b;
+            --sv-muted: #52525b;
+            --sv-accent: #eab308;
+            --sv-accent-ink: #09090b;
+            --sv-scroll-track: #fef3c7;
+        }
+
+        .sv-ambient-bg {
+            background: radial-gradient(ellipse 80% 45% at 15% 0%, rgba(234, 179, 8, 0.22), transparent 60%),
+                        radial-gradient(ellipse 60% 35% at 85% 5%, rgba(250, 204, 21, 0.12), transparent 60%),
+                        var(--sv-bg);
+        }
+        .sv-surface { background-color: var(--sv-surface); color: var(--sv-text); border-color: var(--sv-border); }
+        .sv-surface-2 { background-color: var(--sv-surface-2); color: var(--sv-text); border-color: var(--sv-border); }
+        .sv-muted { color: var(--sv-muted); }
     </style>
 </head>
-<body class="bg-[#030303] text-white font-sans antialiased selection:bg-red-600 selection:text-white overflow-x-hidden">
+<body class="font-sans antialiased selection:bg-yellow-400 selection:text-black overflow-x-hidden" style="background-color: var(--sv-bg); color: var(--sv-text);">
 
     <!-- Container Utama -->
     <div class="flex flex-col h-screen">
@@ -96,55 +124,87 @@
         <!-- Bagian Atas (Sidebar + Konten Utama) -->
         <div class="flex flex-1 overflow-hidden">
             
-            <!-- Sidebar Navigasi (Desktop - YouTube Music Style) -->
-            <aside class="hidden md:flex flex-col w-60 bg-[#030303] border-r border-white/10 px-3 py-4 justify-between">
-                <div>
-                    <!-- Logo ala YouTube Music -->
-                    <div class="flex items-center gap-2.5 mb-6 px-3 cursor-pointer" onclick="switchTab('discover')">
-                        <div class="w-8 h-8 rounded-full bg-red-600 flex items-center justify-center shadow-lg shadow-red-600/30">
-                            <div class="w-5 h-5 rounded-full border-2 border-white flex items-center justify-center">
-                                <i class="fas fa-play text-white text-[8px] ml-0.5"></i>
-                            </div>
+            <!-- Sidebar Navigasi (Desktop - Kuning Hitam) -->
+            <aside class="hidden md:flex flex-col w-64 sv-surface border-r px-3 py-4 justify-between">
+                <div class="overflow-y-auto pr-1">
+                    <!-- Logo -->
+                    <div class="flex items-center gap-2.5 mb-6 px-3 cursor-pointer" onclick="switchWorkspace('user'); switchTab('discover')">
+                        <div class="w-8 h-8 rounded-full bg-yellow-400 flex items-center justify-center shadow-lg shadow-yellow-500/30">
+                            <i class="fas fa-play text-black text-xs ml-0.5"></i>
                         </div>
-                        <span class="text-xl font-bold tracking-tight text-white">Music</span>
-                        <span class="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-white/10 text-gray-300">Vibe</span>
+                        <span class="text-xl font-black tracking-tight">Music</span>
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-yellow-400 text-black">Vibe</span>
                     </div>
 
-                    <!-- Menu Utama -->
-                    <nav class="space-y-1">
-                        <button onclick="switchTab('discover')" id="nav-discover" class="nav-btn w-full flex items-center gap-4 px-3.5 py-2.5 rounded-xl bg-white/10 text-white font-medium text-sm transition">
+                    <!-- Mode Workspace Switcher -->
+                    <div class="grid grid-cols-2 gap-1 p-1 rounded-xl sv-surface-2 border mb-4 text-xs font-bold">
+                        <button id="ws-btn-user" onclick="switchWorkspace('user')" class="py-1.5 rounded-lg bg-yellow-400 text-black transition">
+                            <i class="fas fa-headphones mr-1"></i> Player
+                        </button>
+                        <button id="ws-btn-admin" onclick="switchWorkspace('admin')" class="py-1.5 rounded-lg sv-muted hover:text-yellow-400 transition">
+                            <i class="fas fa-shield-alt mr-1"></i> Admin
+                        </button>
+                    </div>
+
+                    <!-- Menu Utama User -->
+                    <nav id="user-sidebar-nav" class="space-y-1">
+                        <button onclick="switchTab('discover')" id="nav-discover" class="nav-btn w-full flex items-center gap-4 px-3.5 py-2.5 rounded-xl bg-yellow-400 text-black font-semibold text-sm transition">
                             <i class="fas fa-home w-5 text-base"></i> Beranda
                         </button>
-                        <button onclick="switchTab('youtube')" id="nav-youtube" class="nav-btn w-full flex items-center gap-4 px-3.5 py-2.5 rounded-xl text-gray-400 hover:text-white hover:bg-white/5 font-medium text-sm transition">
-                            <i class="fas fa-compass w-5 text-base"></i> Eksplorasi
+                        <button onclick="switchTab('youtube')" id="nav-youtube" class="nav-btn w-full flex items-center gap-4 px-3.5 py-2.5 rounded-xl sv-muted hover:bg-yellow-400/15 font-medium text-sm transition">
+                            <i class="fas fa-compass w-5 text-base text-yellow-400"></i> Eksplorasi
                         </button>
-                        <button onclick="switchTab('soundcloud')" id="nav-soundcloud" class="nav-btn w-full flex items-center gap-4 px-3.5 py-2.5 rounded-xl text-gray-400 hover:text-white hover:bg-white/5 font-medium text-sm transition">
+                        <button onclick="switchTab('soundcloud')" id="nav-soundcloud" class="nav-btn w-full flex items-center gap-4 px-3.5 py-2.5 rounded-xl sv-muted hover:bg-yellow-400/15 font-medium text-sm transition">
                             <i class="fab fa-soundcloud w-5 text-base text-orange-500"></i> SoundCloud
                         </button>
-                        <button onclick="switchTab('joox-alt')" id="nav-joox-alt" class="nav-btn w-full flex items-center gap-4 px-3.5 py-2.5 rounded-xl text-gray-400 hover:text-white hover:bg-white/5 font-medium text-sm transition">
-                            <i class="fas fa-compact-disc w-5 text-base text-purple-400"></i> Deezer Charts
+                        <button onclick="switchTab('joox-alt')" id="nav-joox-alt" class="nav-btn w-full flex items-center gap-4 px-3.5 py-2.5 rounded-xl sv-muted hover:bg-yellow-400/15 font-medium text-sm transition">
+                            <i class="fas fa-compact-disc w-5 text-base text-yellow-500"></i> Deezer Charts
                         </button>
                     </nav>
 
-                    <div class="my-4 border-t border-white/10"></div>
+                    <!-- Menu Sidebar Khusus Dashboard Admin Terpisah -->
+                    <nav id="admin-sidebar-nav" class="hidden space-y-1">
+                        <p class="px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider text-yellow-400">Admin Panel</p>
+                        <button onclick="switchAdminSection('overview')" id="admin-nav-overview" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-yellow-400 text-black font-semibold text-sm transition">
+                            <i class="fas fa-chart-line w-5"></i> Ringkasan & Stats
+                        </button>
+                        <button onclick="switchAdminSection('tracks')" id="admin-nav-tracks" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl sv-muted hover:bg-yellow-400/15 font-medium text-sm transition">
+                            <i class="fas fa-music w-5"></i> Kelola Lagu Kustom
+                        </button>
+                        <button onclick="switchAdminSection('api')" id="admin-nav-api" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl sv-muted hover:bg-yellow-400/15 font-medium text-sm transition">
+                            <i class="fas fa-server w-5"></i> API & Worker Proxy
+                        </button>
+                        <button onclick="switchAdminSection('backup')" id="admin-nav-backup" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl sv-muted hover:bg-yellow-400/15 font-medium text-sm transition">
+                            <i class="fas fa-database w-5"></i> Backup & Reset Data
+                        </button>
+                    </nav>
+
+                    <div class="my-4 border-t" style="border-color: var(--sv-border);"></div>
 
                     <!-- Playlist Pribadi -->
                     <div>
                         <div class="flex items-center justify-between px-3.5 mb-2">
-                            <span class="text-xs font-semibold text-gray-400">Koleksi Favorit</span>
-                            <span id="fav-count" class="text-[11px] bg-white/10 text-gray-300 px-2 py-0.5 rounded-full">0</span>
+                            <span class="text-xs font-semibold sv-muted">Koleksi Favorit</span>
+                            <span id="fav-count" class="text-[11px] bg-yellow-400 text-black font-bold px-2 py-0.5 rounded-full">0</span>
                         </div>
-                        <div id="sidebar-favorites" class="space-y-1 max-h-56 overflow-y-auto px-1">
-                            <p class="text-xs text-gray-500 px-2.5 py-2 italic">Belum ada lagu disukai.</p>
+                        <div id="sidebar-favorites" class="space-y-1 max-h-48 overflow-y-auto px-1">
+                            <p class="text-xs sv-muted px-2.5 py-2 italic">Belum ada lagu disukai.</p>
                         </div>
                     </div>
                 </div>
 
-                <!-- Tombol Pengaturan API -->
-                <div class="pt-4 border-t border-white/10">
-                    <button onclick="toggleApiModal()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-gray-200 transition">
+                <!-- Tombol Pengaturan API & Tema -->
+                <div class="pt-3 border-t space-y-2" style="border-color: var(--sv-border);">
+                    <button onclick="toggleThemeMode()" class="w-full flex items-center justify-between px-3.5 py-2 rounded-xl sv-surface-2 border text-xs font-semibold hover:border-yellow-400 transition">
+                        <span class="flex items-center gap-2">
+                            <i id="theme-icon" class="fas fa-sun text-yellow-400"></i>
+                            <span id="theme-label">Mode Terang</span>
+                        </span>
+                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-yellow-400 text-black font-bold">DUAL</span>
+                    </button>
+                    <button onclick="toggleApiModal()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl sv-surface-2 border text-xs font-medium transition">
                         <span class="flex items-center gap-2.5">
-                            <i class="fas fa-key text-yellow-500"></i> API Key Gratis
+                            <i class="fas fa-key text-yellow-400"></i> API Key Gratis
                         </span>
                         <span id="api-status-dot" class="w-2.5 h-2.5 rounded-full bg-red-500" title="API Key belum diatur"></span>
                     </button>
@@ -152,39 +212,49 @@
             </aside>
 
             <!-- Konten Utama -->
-            <main class="flex-1 flex flex-col ytm-ambient-bg overflow-y-auto pb-28">
+            <main class="flex-1 flex flex-col sv-ambient-bg overflow-y-auto pb-28">
                 
-                <!-- Header / Search Bar ala YouTube Music -->
-                <header class="sticky top-0 z-20 bg-[#030303]/85 backdrop-blur-md border-b border-white/5 px-4 md:px-10 py-3.5 flex flex-wrap items-center justify-between gap-4">
+                <!-- Header / Search Bar -->
+                <header class="sticky top-0 z-20 sv-surface/90 backdrop-blur-md border-b px-4 md:px-10 py-3.5 flex flex-wrap items-center justify-between gap-3">
                     <!-- Mobile Logo -->
-                    <div class="flex items-center gap-2 md:hidden" onclick="switchTab('discover')">
-                        <div class="w-7 h-7 rounded-full bg-red-600 flex items-center justify-center">
-                            <i class="fas fa-play text-white text-[9px] ml-0.5"></i>
+                    <div class="flex items-center gap-2 md:hidden" onclick="switchWorkspace('user'); switchTab('discover')">
+                        <div class="w-7 h-7 rounded-full bg-yellow-400 flex items-center justify-center">
+                            <i class="fas fa-play text-black text-[9px] ml-0.5"></i>
                         </div>
-                        <span class="font-bold text-lg">Music</span>
+                        <span class="font-black text-lg">Music</span>
                     </div>
 
                     <!-- Kolom Pencarian -->
                     <form onsubmit="handleSearch(event)" class="flex-1 max-w-2xl flex items-center gap-2">
                         <div class="relative flex-1">
-                            <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                            <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 sv-muted text-sm"></i>
                             <input type="text" id="search-input" placeholder="Telusuri lagu, album, artis, atau tempel link YouTube/SoundCloud" 
-                                class="w-full bg-[#212121] hover:bg-[#2a2a2a] border border-white/10 focus:border-white/30 rounded-lg py-2.5 pl-11 pr-4 text-sm text-white placeholder-gray-400 focus:outline-none transition">
+                                class="w-full sv-surface-2 border focus:border-yellow-400 rounded-lg py-2.5 pl-11 pr-4 text-sm placeholder-zinc-400 focus:outline-none transition">
                         </div>
-                        <select id="search-source" class="hidden sm:block bg-[#212121] border border-white/10 rounded-lg py-2.5 px-3 text-xs text-gray-300 focus:outline-none">
+                        <select id="search-source" class="hidden sm:block sv-surface-2 border rounded-lg py-2.5 px-3 text-xs focus:outline-none">
                             <option value="all">Semua</option>
                             <option value="youtube">YouTube</option>
                             <option value="deezer">Deezer</option>
                         </select>
-                        <button type="submit" class="bg-white text-black hover:bg-gray-200 px-4 py-2.5 rounded-lg text-xs font-semibold transition">
+                        <button type="submit" class="bg-yellow-400 text-black hover:bg-yellow-300 px-4 py-2.5 rounded-lg text-xs font-bold transition">
                             Cari
                         </button>
                     </form>
 
-                    <!-- Mobile API Button -->
-                    <button onclick="toggleApiModal()" class="md:hidden p-2.5 rounded-full bg-white/10 text-yellow-400">
-                        <i class="fas fa-key text-sm"></i>
-                    </button>
+                    <!-- Action Buttons (Dual Mode + Admin + API) -->
+                    <div class="flex items-center gap-2">
+                        <button onclick="toggleThemeMode()" class="px-3 py-2 rounded-lg sv-surface-2 border hover:border-yellow-400 text-xs font-bold flex items-center gap-1.5 transition" title="Ganti Tema Gelap/Terang">
+                            <i id="header-theme-icon" class="fas fa-sun text-yellow-400"></i>
+                            <span class="hidden lg:inline" id="header-theme-text">Terang</span>
+                        </button>
+                        <button onclick="switchWorkspace(currentWorkspace === 'admin' ? 'user' : 'admin')" class="px-3 py-2 rounded-lg bg-yellow-400 hover:bg-yellow-300 text-black text-xs font-extrabold flex items-center gap-1.5 transition">
+                            <i class="fas fa-user-shield"></i>
+                            <span id="header-ws-label">Admin</span>
+                        </button>
+                        <button onclick="toggleApiModal()" class="md:hidden p-2.5 rounded-full sv-surface-2 border text-yellow-400">
+                            <i class="fas fa-key text-sm"></i>
+                        </button>
+                    </div>
                 </header>
 
                 <!-- Area Notifikasi / Toast -->
@@ -193,200 +263,300 @@
                 <!-- Konten Dinamis -->
                 <div class="px-4 md:px-10 py-5 max-w-[1400px] w-full mx-auto space-y-9">
                     
-                    <!-- Mood & Category Chips (Khas YouTube Music) -->
-                    <div id="mood-chips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-                        <button onclick="filterByCategory('all', this)" class="chip-btn px-3.5 py-1.5 rounded-lg bg-white text-black text-xs sm:text-sm font-medium whitespace-nowrap transition">Bersantai</button>
-                        <button onclick="filterByCategory('lagu senang ceria Indonesia', this)" class="chip-btn px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-medium whitespace-nowrap transition border border-white/5">Senang</button>
-                        <button onclick="filterByCategory('lagu sedih galau Indonesia', this)" class="chip-btn px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-medium whitespace-nowrap transition border border-white/5">Sedih</button>
-                        <button onclick="filterByCategory('lagu romantis cinta Indonesia', this)" class="chip-btn px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-medium whitespace-nowrap transition border border-white/5">Romansa</button>
-                        <button onclick="filterByCategory('lagu perjalanan roadtrip Indonesia', this)" class="chip-btn px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-medium whitespace-nowrap transition border border-white/5">Perjalanan</button>
-                        <button onclick="filterByCategory('lagu semangat rock Indonesia', this)" class="chip-btn px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-medium whitespace-nowrap transition border border-white/5">Mengisi energi</button>
-                        <button onclick="filterByCategory('lagu pesta remix koplo', this)" class="chip-btn px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-medium whitespace-nowrap transition border border-white/5">Pesta</button>
-                        <button onclick="filterByCategory('workout gym music hits', this)" class="chip-btn px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-medium whitespace-nowrap transition border border-white/5">Olahraga</button>
-                        <button onclick="filterByCategory('musik tidur pengantar tidur', this)" class="chip-btn px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-medium whitespace-nowrap transition border border-white/5">Tidur</button>
-                        <button onclick="filterByCategory('deep focus study music', this)" class="chip-btn px-3.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-medium whitespace-nowrap transition border border-white/5">Fokus</button>
+                    <!-- WORKSPACE 1: USER STREAMING -->
+                    <div id="user-workspace" class="space-y-9">
+                        <!-- Mood & Category Chips -->
+                        <div id="mood-chips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                            <button onclick="filterByCategory('all', this)" class="chip-btn px-3.5 py-1.5 rounded-lg bg-yellow-400 text-black text-xs sm:text-sm font-bold whitespace-nowrap transition">Bersantai</button>
+                            <button onclick="filterByCategory('lagu senang ceria Indonesia', this)" class="chip-btn px-3.5 py-1.5 rounded-lg sv-surface-2 border text-xs sm:text-sm font-medium whitespace-nowrap transition">Senang</button>
+                            <button onclick="filterByCategory('lagu sedih galau Indonesia', this)" class="chip-btn px-3.5 py-1.5 rounded-lg sv-surface-2 border text-xs sm:text-sm font-medium whitespace-nowrap transition">Sedih</button>
+                            <button onclick="filterByCategory('lagu romantis cinta Indonesia', this)" class="chip-btn px-3.5 py-1.5 rounded-lg sv-surface-2 border text-xs sm:text-sm font-medium whitespace-nowrap transition">Romansa</button>
+                            <button onclick="filterByCategory('lagu perjalanan roadtrip Indonesia', this)" class="chip-btn px-3.5 py-1.5 rounded-lg sv-surface-2 border text-xs sm:text-sm font-medium whitespace-nowrap transition">Perjalanan</button>
+                            <button onclick="filterByCategory('lagu semangat rock Indonesia', this)" class="chip-btn px-3.5 py-1.5 rounded-lg sv-surface-2 border text-xs sm:text-sm font-medium whitespace-nowrap transition">Mengisi energi</button>
+                            <button onclick="filterByCategory('lagu pesta remix koplo', this)" class="chip-btn px-3.5 py-1.5 rounded-lg sv-surface-2 border text-xs sm:text-sm font-medium whitespace-nowrap transition">Pesta</button>
+                            <button onclick="filterByCategory('workout gym music hits', this)" class="chip-btn px-3.5 py-1.5 rounded-lg sv-surface-2 border text-xs sm:text-sm font-medium whitespace-nowrap transition">Olahraga</button>
+                            <button onclick="filterByCategory('musik tidur pengantar tidur', this)" class="chip-btn px-3.5 py-1.5 rounded-lg sv-surface-2 border text-xs sm:text-sm font-medium whitespace-nowrap transition">Tidur</button>
+                            <button onclick="filterByCategory('deep focus study music', this)" class="chip-btn px-3.5 py-1.5 rounded-lg sv-surface-2 border text-xs sm:text-sm font-medium whitespace-nowrap transition">Fokus</button>
+                        </div>
+
+                        <!-- Hasil Pencarian -->
+                        <section id="search-results-section" class="hidden space-y-4 sv-surface border rounded-2xl p-5">
+                            <div class="flex items-center justify-between">
+                                <h2 class="text-xl sm:text-2xl font-bold">
+                                    Hasil Pencarian <span id="search-query-label" class="text-yellow-400 font-normal"></span>
+                                </h2>
+                                <button onclick="closeSearch()" class="px-3 py-1.5 rounded-lg sv-surface-2 border text-xs font-medium transition">
+                                    <i class="fas fa-times mr-1"></i> Tutup
+                                </button>
+                            </div>
+                            <div id="search-results-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
+                        </section>
+
+                        <!-- TAMPILAN BERANDA MULTI-SECTION -->
+                        <div id="ytm-home-sections" class="space-y-12">
+                            
+                            <!-- Section 1: Mix lagu -->
+                            <section class="space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-full bg-yellow-400 flex items-center justify-center shadow-lg">
+                                            <i class="fas fa-bolt text-black text-base"></i>
+                                        </div>
+                                        <h2 id="section-title" class="text-xl sm:text-2xl md:text-3xl font-bold">Mix lagu</h2>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <button onclick="scrollCarousel('quick-picks-grid', -1)" class="w-8 h-8 rounded-full border hover:border-yellow-400 flex items-center justify-center transition" title="Geser kiri">
+                                            <i class="fas fa-chevron-left text-xs"></i>
+                                        </button>
+                                        <button onclick="scrollCarousel('quick-picks-grid', 1)" class="w-8 h-8 rounded-full border hover:border-yellow-400 flex items-center justify-center transition" title="Geser kanan">
+                                            <i class="fas fa-chevron-right text-xs"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div id="quick-picks-grid" class="flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-6 pb-2"></div>
+                            </section>
+
+                            <!-- Section 1B: Durasi panjang -->
+                            <section class="space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <h2 class="text-xl sm:text-2xl md:text-3xl font-bold">Durasi panjang</h2>
+                                    <div class="flex items-center gap-2">
+                                        <button onclick="scrollCarousel('long-duration-grid', -1)" class="w-8 h-8 rounded-full border hover:border-yellow-400 flex items-center justify-center transition" title="Geser kiri">
+                                            <i class="fas fa-chevron-left text-xs"></i>
+                                        </button>
+                                        <button onclick="scrollCarousel('long-duration-grid', 1)" class="w-8 h-8 rounded-full border hover:border-yellow-400 flex items-center justify-center transition" title="Geser kanan">
+                                            <i class="fas fa-chevron-right text-xs"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div id="long-duration-grid" class="flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-6 pb-2"></div>
+                            </section>
+
+                            <!-- Section 1C: Populer & Hits Indonesia -->
+                            <section class="space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <h2 class="text-xl sm:text-2xl md:text-3xl font-bold">Populer & Hits Indonesia</h2>
+                                    <div class="flex items-center gap-2">
+                                        <button onclick="scrollCarousel('popular-indonesia-grid', -1)" class="w-8 h-8 rounded-full border hover:border-yellow-400 flex items-center justify-center transition" title="Geser kiri">
+                                            <i class="fas fa-chevron-left text-xs"></i>
+                                        </button>
+                                        <button onclick="scrollCarousel('popular-indonesia-grid', 1)" class="w-8 h-8 rounded-full border hover:border-yellow-400 flex items-center justify-center transition" title="Geser kanan">
+                                            <i class="fas fa-chevron-right text-xs"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div id="popular-indonesia-grid" class="flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-6 pb-2"></div>
+                            </section>
+
+                            <!-- Section 2: STASIUN -->
+                            <section class="space-y-4">
+                                <div>
+                                    <p class="text-[11px] uppercase tracking-widest text-yellow-400 font-bold">STASIUN</p>
+                                    <h2 class="text-2xl md:text-3xl font-bold mt-0.5">Dengarkan bersama</h2>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+                                    <div onclick="playTrack(allAvailableTracks()[0], allAvailableTracks())" class="group cursor-pointer space-y-2.5">
+                                        <div class="relative aspect-video w-full rounded-lg overflow-hidden sv-surface-2 border">
+                                            <img src="https://i.ytimg.com/vi/jfKfPfyJRdk/hqdefault.jpg" alt="Station" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                                            <div class="absolute inset-0 bg-black/35 flex items-center justify-center">
+                                                <div class="w-12 h-12 rounded-full bg-yellow-400 text-black flex items-center justify-center group-hover:scale-110 transition">
+                                                    <i class="fas fa-play text-lg ml-0.5"></i>
+                                                </div>
+                                            </div>
+                                            <span class="absolute top-2 left-2 bg-yellow-400 text-black text-[10px] font-extrabold px-2 py-0.5 rounded uppercase tracking-wide">LIVE STREAM</span>
+                                        </div>
+                                        <div>
+                                            <h3 class="text-sm font-bold truncate">Musik Indonesia & Lofi - Station</h3>
+                                            <p class="text-xs sv-muted truncate mt-1">StreamVibe Official • 33 sedang menonton</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <!-- Section 3: Video musik untuk Anda -->
+                            <section class="space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <h2 class="text-2xl md:text-3xl font-bold">Video musik untuk Anda</h2>
+                                    <button onclick="playDemoTrack()" class="px-3.5 py-1.5 rounded-full border hover:border-yellow-400 text-xs font-semibold transition">
+                                        Putar semua
+                                    </button>
+                                </div>
+                                <div id="tracks-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5"></div>
+                            </section>
+
+                            <!-- Section 4: Album untuk kamu -->
+                            <section class="space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <h2 class="text-2xl md:text-3xl font-bold">Album untuk kamu</h2>
+                                    <button onclick="loadDeezerAlbum('302127')" class="px-3.5 py-1.5 rounded-full bg-yellow-400/20 hover:bg-yellow-400/30 border border-yellow-400 text-xs font-bold transition flex items-center gap-1.5">
+                                        <i class="fas fa-compact-disc"></i> Buka Album Discovery
+                                    </button>
+                                </div>
+                                <div id="trending-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4"></div>
+                            </section>
+
+                            <!-- Section 5: Kompilasi untuk Anda -->
+                            <section class="space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <h2 class="text-2xl md:text-3xl font-bold">Kompilasi untuk Anda</h2>
+                                    <button onclick="switchTab('joox-alt')" class="px-3.5 py-1.5 rounded-full border hover:border-yellow-400 text-xs font-semibold transition">
+                                        Selengkapnya
+                                    </button>
+                                </div>
+                                <div id="mix-cards-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                                    <div onclick="filterByCategory('Pop Indonesia 2000an', null)" class="cursor-pointer group space-y-2">
+                                        <div class="relative aspect-square rounded-lg overflow-hidden bg-zinc-900 flex items-end p-3 border border-yellow-400/40">
+                                            <span class="text-2xl font-black text-yellow-400 tracking-tighter">My Mix</span>
+                                            <span class="absolute bottom-2 right-3 text-3xl font-black text-yellow-400/30">01</span>
+                                        </div>
+                                        <h3 class="text-sm font-semibold truncate">Mix Saya 1</h3>
+                                        <p class="text-xs sv-muted truncate">NOAH, Kotak, UNGU, Cokelat</p>
+                                    </div>
+                                    <div onclick="filterByCategory('dangdut koplo viral', null)" class="cursor-pointer group space-y-2">
+                                        <div class="relative aspect-square rounded-lg overflow-hidden bg-zinc-900 flex items-end p-3 border border-yellow-400/40">
+                                            <span class="text-2xl font-black text-yellow-400 tracking-tighter">My Mix</span>
+                                            <span class="absolute bottom-2 right-3 text-3xl font-black text-yellow-400/30">02</span>
+                                        </div>
+                                        <h3 class="text-sm font-semibold truncate">Mix Saya 2</h3>
+                                        <p class="text-xs sv-muted truncate">Denny Caknan, Happy Asmara</p>
+                                    </div>
+                                    <div onclick="filterByCategory('Tulus Maher Zain Yura Yunita', null)" class="cursor-pointer group space-y-2">
+                                        <div class="relative aspect-square rounded-lg overflow-hidden bg-zinc-900 flex items-end p-3 border border-yellow-400/40">
+                                            <span class="text-2xl font-black text-yellow-400 tracking-tighter">Supermix</span>
+                                        </div>
+                                        <h3 class="text-sm font-semibold truncate">Mix Favorit Saya</h3>
+                                        <p class="text-xs sv-muted truncate">Tulus, Raisa, Hindia, Nadin</p>
+                                    </div>
+                                    <div onclick="filterByCategory('Sheila On 7 Dewa 19', null)" class="cursor-pointer group space-y-2">
+                                        <div class="relative aspect-square rounded-lg overflow-hidden bg-zinc-900 flex items-end p-3 border border-yellow-400/40">
+                                            <span class="text-2xl font-black text-yellow-400 tracking-tighter">My Mix</span>
+                                            <span class="absolute bottom-2 right-3 text-3xl font-black text-yellow-400/30">03</span>
+                                        </div>
+                                        <h3 class="text-sm font-semibold truncate">Mix Saya 3</h3>
+                                        <p class="text-xs sv-muted truncate">Sheila On 7, Dewa 19, Ari Lasso</p>
+                                    </div>
+                                    <div onclick="filterByCategory('lagu akustik santai Indonesia', null)" class="cursor-pointer group space-y-2">
+                                        <div class="relative aspect-square rounded-lg overflow-hidden bg-zinc-900 flex items-end p-3 border border-yellow-400/40">
+                                            <span class="text-2xl font-black text-yellow-400 tracking-tighter">My Mix</span>
+                                            <span class="absolute bottom-2 right-3 text-3xl font-black text-yellow-400/30">04</span>
+                                        </div>
+                                        <h3 class="text-sm font-semibold truncate">Mix Saya 4</h3>
+                                        <p class="text-xs sv-muted truncate">SAMSONS, D'MASIV, Lyla</p>
+                                    </div>
+                                    <div onclick="filterByCategory('Indie Indonesia terbaru', null)" class="cursor-pointer group space-y-2">
+                                        <div class="relative aspect-square rounded-lg overflow-hidden bg-zinc-900 flex items-end p-3 border border-yellow-400/40">
+                                            <span class="text-2xl font-black text-yellow-400 tracking-tighter">My Mix</span>
+                                            <span class="absolute bottom-2 right-3 text-3xl font-black text-yellow-400/30">06</span>
+                                        </div>
+                                        <h3 class="text-sm font-semibold truncate">Mix Saya 6</h3>
+                                        <p class="text-xs sv-muted truncate">Sal Priadi, Feby Putri, Pamungkas</p>
+                                    </div>
+                                </div>
+                            </section>
+
+                        </div>
                     </div>
 
-                    <!-- Hasil Pencarian (Muncul saat user mencari lagu) -->
-                    <section id="search-results-section" class="hidden space-y-4 bg-white/[0.03] border border-white/10 rounded-2xl p-5">
-                        <div class="flex items-center justify-between">
-                            <h2 class="text-xl sm:text-2xl font-bold text-white">
-                                Hasil Pencarian <span id="search-query-label" class="text-red-400 font-normal"></span>
-                            </h2>
-                            <button onclick="closeSearch()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium text-gray-200 transition">
-                                <i class="fas fa-times mr-1"></i> Tutup
+                    <!-- WORKSPACE 2: DASHBOARD ADMIN TERPISAH -->
+                    <div id="admin-workspace" class="hidden space-y-6">
+                        <div class="flex flex-wrap items-center justify-between gap-4 sv-surface border rounded-2xl p-5">
+                            <div>
+                                <span class="text-[11px] font-extrabold uppercase tracking-widest px-2.5 py-1 rounded bg-yellow-400 text-black">Workspace Terpisah</span>
+                                <h1 class="text-2xl md:text-3xl font-black mt-2">Dashboard Admin StreamVibe</h1>
+                                <p class="text-xs sv-muted mt-1">Kelola katalog lagu kustom, URL Cloudflare Worker proxy, statistik pemutaran lokal, dan backup konfigurasi.</p>
+                            </div>
+                            <button onclick="switchWorkspace('user')" class="px-4 py-2.5 rounded-xl border hover:border-yellow-400 text-xs font-bold transition">
+                                <i class="fas fa-arrow-left mr-1.5"></i> Kembali ke Player
                             </button>
                         </div>
-                        <div id="search-results-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
-                    </section>
 
-                    <!-- TAMPILAN BERANDA ALA YOUTUBE MUSIC (MULTI-SECTION) -->
-                    <div id="ytm-home-sections" class="space-y-12">
-                        
-                        <!-- Section 1: Mix lagu (Grid Padat 3 Kolom x 4 Baris khas YTM) -->
-                        <section class="space-y-4">
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-red-600 to-orange-500 flex items-center justify-center shadow-lg">
-                                        <i class="fas fa-bolt text-white text-base"></i>
-                                    </div>
-                                    <h2 id="section-title" class="text-xl sm:text-2xl md:text-3xl font-bold text-white">Mix lagu</h2>
+                        <!-- Admin Section 1: Overview & Stats -->
+                        <section id="admin-sec-overview" class="space-y-5">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                                <div class="sv-surface border rounded-2xl p-4">
+                                    <p class="text-xs sv-muted font-semibold">Total Lagu Katalog</p>
+                                    <p id="stat-total-tracks" class="text-3xl font-black text-yellow-400 mt-1">0</p>
                                 </div>
-                                <div class="flex items-center gap-2">
-                                    <button onclick="scrollCarousel('quick-picks-grid', -1)" class="w-8 h-8 rounded-full border border-white/20 hover:bg-white/10 text-gray-300 flex items-center justify-center transition" title="Geser kiri">
-                                        <i class="fas fa-chevron-left text-xs"></i>
-                                    </button>
-                                    <button onclick="scrollCarousel('quick-picks-grid', 1)" class="w-8 h-8 rounded-full border border-white/20 hover:bg-white/10 text-gray-300 flex items-center justify-center transition" title="Geser kanan">
-                                        <i class="fas fa-chevron-right text-xs"></i>
-                                    </button>
+                                <div class="sv-surface border rounded-2xl p-4">
+                                    <p class="text-xs sv-muted font-semibold">Koleksi Favorit</p>
+                                    <p id="stat-fav-count" class="text-3xl font-black mt-1">0</p>
+                                </div>
+                                <div class="sv-surface border rounded-2xl p-4">
+                                    <p class="text-xs sv-muted font-semibold">Total Putaran (Lokal)</p>
+                                    <p id="stat-play-count" class="text-3xl font-black text-yellow-400 mt-1">0</p>
+                                </div>
+                                <div class="sv-surface border rounded-2xl p-4">
+                                    <p class="text-xs sv-muted font-semibold">Status Worker Proxy</p>
+                                    <p id="stat-worker-status" class="text-sm font-extrabold mt-2 text-yellow-400">Belum Diatur</p>
                                 </div>
                             </div>
-                            <div id="quick-picks-grid" class="flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-6 pb-2"></div>
-                        </section>
 
-                        <!-- Section 1B: Durasi panjang (Grid List 12 Lagu Geser Samping) -->
-                        <section class="space-y-4">
-                            <div class="flex items-center justify-between">
-                                <h2 class="text-xl sm:text-2xl md:text-3xl font-bold text-white">Durasi panjang</h2>
-                                <div class="flex items-center gap-2">
-                                    <button onclick="scrollCarousel('long-duration-grid', -1)" class="w-8 h-8 rounded-full border border-white/20 hover:bg-white/10 text-gray-300 flex items-center justify-center transition" title="Geser kiri">
-                                        <i class="fas fa-chevron-left text-xs"></i>
-                                    </button>
-                                    <button onclick="scrollCarousel('long-duration-grid', 1)" class="w-8 h-8 rounded-full border border-white/20 hover:bg-white/10 text-gray-300 flex items-center justify-center transition" title="Geser kanan">
-                                        <i class="fas fa-chevron-right text-xs"></i>
-                                    </button>
-                                </div>
-                            </div>
-                            <div id="long-duration-grid" class="flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-6 pb-2"></div>
-                        </section>
-
-                        <!-- Section 1C: Populer & Hits Indonesia (Grid List 12 Lagu Geser Samping) -->
-                        <section class="space-y-4">
-                            <div class="flex items-center justify-between">
-                                <h2 class="text-xl sm:text-2xl md:text-3xl font-bold text-white">Populer & Hits Indonesia</h2>
-                                <div class="flex items-center gap-2">
-                                    <button onclick="scrollCarousel('popular-indonesia-grid', -1)" class="w-8 h-8 rounded-full border border-white/20 hover:bg-white/10 text-gray-300 flex items-center justify-center transition" title="Geser kiri">
-                                        <i class="fas fa-chevron-left text-xs"></i>
-                                    </button>
-                                    <button onclick="scrollCarousel('popular-indonesia-grid', 1)" class="w-8 h-8 rounded-full border border-white/20 hover:bg-white/10 text-gray-300 flex items-center justify-center transition" title="Geser kanan">
-                                        <i class="fas fa-chevron-right text-xs"></i>
-                                    </button>
-                                </div>
-                            </div>
-                            <div id="popular-indonesia-grid" class="flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-6 pb-2"></div>
-                        </section>
-
-                        <!-- Section 2: STASIUN - Dengarkan bersama (Kartu Lebar 16:9) -->
-                        <section class="space-y-4">
-                            <div>
-                                <p class="text-[11px] uppercase tracking-widest text-gray-400 font-semibold">STASIUN</p>
-                                <h2 class="text-2xl md:text-3xl font-bold text-white mt-0.5">Dengarkan bersama</h2>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-                                <div onclick="playTrack(curatedTracks[0], curatedTracks)" class="group cursor-pointer space-y-2.5">
-                                    <div class="relative aspect-video w-full rounded-lg overflow-hidden bg-zinc-900">
-                                        <img src="https://i.ytimg.com/vi/jfKfPfyJRdk/hqdefault.jpg" alt="Station" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
-                                        <div class="absolute inset-0 bg-black/30 flex items-center justify-center">
-                                            <div class="w-12 h-12 rounded-full bg-black/60 backdrop-blur-sm flex items-center justify-center text-white group-hover:scale-110 transition">
-                                                <i class="fas fa-play text-lg ml-0.5"></i>
-                                            </div>
-                                        </div>
-                                        <span class="absolute top-2 left-2 bg-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wide flex items-center gap-1">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span> LIVE STREAM
-                                        </span>
-                                    </div>
-                                    <div>
-                                        <h3 class="text-sm font-bold text-white truncate">Musik Indonesia & Lofi - Station</h3>
-                                        <div class="flex items-center gap-2 mt-1">
-                                            <span class="bg-red-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded uppercase">STASIUN</span>
-                                            <p class="text-xs text-gray-400 truncate">StreamVibe Official • 33 sedang menonton</p>
-                                        </div>
-                                    </div>
+                            <div class="sv-surface border rounded-2xl p-5 space-y-3">
+                                <h3 class="text-base font-bold">Riwayat Putaran Terakhir</h3>
+                                <div id="admin-play-logs" class="divide-y text-xs" style="border-color: var(--sv-border);">
+                                    <p class="py-3 sv-muted italic">Belum ada riwayat pemutaran.</p>
                                 </div>
                             </div>
                         </section>
 
-                        <!-- Section 3: Video musik untuk Anda (16:9 Carousel) -->
-                        <section class="space-y-4">
-                            <div class="flex items-center justify-between">
-                                <h2 class="text-2xl md:text-3xl font-bold text-white">Video musik untuk Anda</h2>
-                                <button onclick="playDemoTrack()" class="px-3.5 py-1.5 rounded-full border border-white/20 hover:bg-white/10 text-xs font-medium transition">
-                                    Putar semua
+                        <!-- Admin Section 2: Kelola Lagu Kustom -->
+                        <section id="admin-sec-tracks" class="hidden space-y-5">
+                            <form onsubmit="addCustomTrack(event)" class="sv-surface border rounded-2xl p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
+                                <input type="text" id="admin-track-title" required placeholder="Judul Lagu" class="sv-surface-2 border rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-yellow-400">
+                                <input type="text" id="admin-track-artist" required placeholder="Nama Artis" class="sv-surface-2 border rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-yellow-400">
+                                <select id="admin-track-source" class="sv-surface-2 border rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-yellow-400">
+                                    <option value="youtube">YouTube (ID Video)</option>
+                                    <option value="soundcloud">SoundCloud (URL)</option>
+                                    <option value="deezer">Deezer / MP3 Preview URL</option>
+                                </select>
+                                <input type="text" id="admin-track-id" required placeholder="ID YT / URL SC / URL MP3" class="sv-surface-2 border rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-yellow-400">
+                                <button type="submit" class="bg-yellow-400 hover:bg-yellow-300 text-black font-extrabold rounded-xl px-4 py-2.5 text-xs transition">
+                                    <i class="fas fa-plus mr-1"></i> Tambah Lagu
+                                </button>
+                            </form>
+
+                            <div class="sv-surface border rounded-2xl p-5 space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="text-base font-bold">Daftar Lagu Kustom Admin</h3>
+                                    <span id="admin-custom-count" class="text-xs px-2.5 py-0.5 rounded-full bg-yellow-400 text-black font-bold">0</span>
+                                </div>
+                                <div id="admin-custom-tracks-list" class="space-y-2 text-xs"></div>
+                            </div>
+                        </section>
+
+                        <!-- Admin Section 3: API & Worker Proxy -->
+                        <section id="admin-sec-api" class="hidden sv-surface border rounded-2xl p-5 space-y-4">
+                            <h3 class="text-base font-bold">Konfigurasi Cloudflare Worker & API</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                                <div class="space-y-1.5">
+                                    <label class="font-semibold">Cloudflare Worker Base URL</label>
+                                    <input type="url" id="admin-worker-url" placeholder="https://streamvibe-worker.akun.workers.dev" class="w-full sv-surface-2 border rounded-xl px-3 py-2.5 focus:outline-none focus:border-yellow-400">
+                                </div>
+                                <div class="space-y-1.5">
+                                    <label class="font-semibold">Region Default Chart</label>
+                                    <input type="text" id="admin-region" value="ID" class="w-full sv-surface-2 border rounded-xl px-3 py-2.5 focus:outline-none focus:border-yellow-400">
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="saveAdminWorkerConfig()" class="px-4 py-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-black text-xs font-extrabold transition">
+                                    Simpan Konfigurasi Worker
+                                </button>
+                                <button onclick="testWorkerConnection()" class="px-4 py-2.5 rounded-xl border hover:border-yellow-400 text-xs font-bold transition">
+                                    Tes Koneksi /api/status
                                 </button>
                             </div>
-                            <div id="tracks-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5"></div>
                         </section>
 
-                        <!-- Section 4: Album untuk kamu & Rilis baru (Grid 6 Kolom Persegi) -->
-                        <section class="space-y-4">
-                            <div class="flex items-center justify-between">
-                                <h2 class="text-2xl md:text-3xl font-bold text-white">Album untuk kamu</h2>
-                                <button onclick="loadDeezerAlbum('302127')" class="px-3.5 py-1.5 rounded-full bg-purple-600/20 hover:bg-purple-600/40 border border-purple-500/40 text-purple-300 text-xs font-medium transition flex items-center gap-1.5">
-                                    <i class="fas fa-compact-disc"></i> Buka Album Discovery
-                                </button>
-                            </div>
-                            <div id="trending-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4"></div>
-                        </section>
-
-                        <!-- Section 5: Kompilasi untuk Anda (My Mix 01 - 06) -->
-                        <section class="space-y-4">
-                            <div class="flex items-center justify-between">
-                                <h2 class="text-2xl md:text-3xl font-bold text-white">Kompilasi untuk Anda</h2>
-                                <button onclick="switchTab('joox-alt')" class="px-3.5 py-1.5 rounded-full border border-white/20 hover:bg-white/10 text-xs font-medium transition">
-                                    Selengkapnya
-                                </button>
-                            </div>
-                            <div id="mix-cards-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                                <div onclick="filterByCategory('Pop Indonesia 2000an', null)" class="cursor-pointer group space-y-2">
-                                    <div class="relative aspect-square rounded-lg overflow-hidden bg-gradient-to-br from-orange-900 to-black flex items-end p-3 border border-white/10">
-                                        <span class="text-2xl font-black text-white/90 tracking-tighter">My Mix</span>
-                                        <span class="absolute bottom-2 right-3 text-3xl font-black text-white/30">01</span>
-                                    </div>
-                                    <h3 class="text-sm font-semibold text-white truncate">Mix Saya 1</h3>
-                                    <p class="text-xs text-gray-400 truncate">NOAH, Kotak, UNGU, Cokelat</p>
-                                </div>
-                                <div onclick="filterByCategory('dangdut koplo viral', null)" class="cursor-pointer group space-y-2">
-                                    <div class="relative aspect-square rounded-lg overflow-hidden bg-gradient-to-br from-red-900 to-black flex items-end p-3 border border-white/10">
-                                        <span class="text-2xl font-black text-white/90 tracking-tighter">My Mix</span>
-                                        <span class="absolute bottom-2 right-3 text-3xl font-black text-white/30">02</span>
-                                    </div>
-                                    <h3 class="text-sm font-semibold text-white truncate">Mix Saya 2</h3>
-                                    <p class="text-xs text-gray-400 truncate">Denny Caknan, Happy Asmara</p>
-                                </div>
-                                <div onclick="filterByCategory('Tulus Maher Zain Yura Yunita', null)" class="cursor-pointer group space-y-2">
-                                    <div class="relative aspect-square rounded-lg overflow-hidden bg-gradient-to-br from-blue-900 to-black flex items-end p-3 border border-white/10">
-                                        <span class="text-2xl font-black text-white/90 tracking-tighter">My Supermix</span>
-                                    </div>
-                                    <h3 class="text-sm font-semibold text-white truncate">Mix Favorit Saya</h3>
-                                    <p class="text-xs text-gray-400 truncate">Tulus, Raisa, Hindia, Nadin</p>
-                                </div>
-                                <div onclick="filterByCategory('Sheila On 7 Dewa 19', null)" class="cursor-pointer group space-y-2">
-                                    <div class="relative aspect-square rounded-lg overflow-hidden bg-gradient-to-br from-emerald-900 to-black flex items-end p-3 border border-white/10">
-                                        <span class="text-2xl font-black text-white/90 tracking-tighter">My Mix</span>
-                                        <span class="absolute bottom-2 right-3 text-3xl font-black text-white/30">03</span>
-                                    </div>
-                                    <h3 class="text-sm font-semibold text-white truncate">Mix Saya 3</h3>
-                                    <p class="text-xs text-gray-400 truncate">Sheila On 7, Dewa 19, Ari Lasso</p>
-                                </div>
-                                <div onclick="filterByCategory('lagu akustik santai Indonesia', null)" class="cursor-pointer group space-y-2">
-                                    <div class="relative aspect-square rounded-lg overflow-hidden bg-gradient-to-br from-purple-900 to-black flex items-end p-3 border border-white/10">
-                                        <span class="text-2xl font-black text-white/90 tracking-tighter">My Mix</span>
-                                        <span class="absolute bottom-2 right-3 text-3xl font-black text-white/30">04</span>
-                                    </div>
-                                    <h3 class="text-sm font-semibold text-white truncate">Mix Saya 4</h3>
-                                    <p class="text-xs text-gray-400 truncate">SAMSONS, D'MASIV, Lyla</p>
-                                </div>
-                                <div onclick="filterByCategory('Indie Indonesia terbaru', null)" class="cursor-pointer group space-y-2">
-                                    <div class="relative aspect-square rounded-lg overflow-hidden bg-gradient-to-br from-zinc-700 to-black flex items-end p-3 border border-white/10">
-                                        <span class="text-2xl font-black text-white/90 tracking-tighter">My Mix</span>
-                                        <span class="absolute bottom-2 right-3 text-3xl font-black text-white/30">06</span>
-                                    </div>
-                                    <h3 class="text-sm font-semibold text-white truncate">Mix Saya 6</h3>
-                                    <p class="text-xs text-gray-400 truncate">Sal Priadi, Feby Putri, Pamungkas</p>
-                                </div>
+                        <!-- Admin Section 4: Backup & Reset -->
+                        <section id="admin-sec-backup" class="hidden sv-surface border rounded-2xl p-5 space-y-4">
+                            <h3 class="text-base font-bold">Backup JSON & Reset Data Lokal</h3>
+                            <textarea id="admin-backup-json" rows="6" class="w-full sv-surface-2 border rounded-xl p-3 text-xs font-mono focus:outline-none focus:border-yellow-400" placeholder="Klik Export JSON untuk melihat data..."></textarea>
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="exportAdminBackup()" class="px-4 py-2 rounded-xl bg-yellow-400 text-black text-xs font-extrabold">Export JSON</button>
+                                <button onclick="importAdminBackup()" class="px-4 py-2 rounded-xl border hover:border-yellow-400 text-xs font-bold">Import JSON</button>
+                                <button onclick="resetAdminData()" class="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold">Reset Semua Data Lokal</button>
                             </div>
                         </section>
-
                     </div>
 
                 </div>
@@ -401,27 +571,27 @@
             <audio id="html5-audio-player" crossorigin="anonymous"></audio>
         </div>
 
-        <!-- Bottom Music Player Bar (Ala YouTube Music) -->
-        <footer class="fixed bottom-14 md:bottom-0 left-0 right-0 z-30 bg-[#212121] border-t border-white/10 px-4 py-2.5">
+        <!-- Bottom Music Player Bar -->
+        <footer class="fixed bottom-14 md:bottom-0 left-0 right-0 z-30 sv-surface border-t px-4 py-2.5">
             <div class="absolute -top-1 left-0 right-0 flex items-center">
                 <input type="range" id="progress-bar" value="0" min="0" max="100" oninput="seekTo(this.value)"
-                    class="w-full h-1 bg-white/20 appearance-none cursor-pointer accent-red-600">
+                    class="w-full h-1 bg-yellow-400/25 appearance-none cursor-pointer accent-yellow-400">
             </div>
 
             <div class="max-w-[1400px] mx-auto flex items-center justify-between gap-4 pt-1">
                 
                 <!-- Kontrol Pemutar (Kiri) -->
                 <div class="flex items-center gap-3 sm:gap-5 w-auto sm:w-1/4">
-                    <button onclick="playPrevious()" class="text-gray-300 hover:text-white transition" title="Sebelumnya">
+                    <button onclick="playPrevious()" class="sv-muted hover:text-yellow-400 transition" title="Sebelumnya">
                         <i class="fas fa-step-backward text-base"></i>
                     </button>
-                    <button onclick="togglePlayPause()" id="play-pause-btn" class="w-10 h-10 rounded-full hover:bg-white/10 text-white flex items-center justify-center transition">
-                        <i class="fas fa-play text-xl ml-0.5" id="play-pause-icon"></i>
+                    <button onclick="togglePlayPause()" id="play-pause-btn" class="w-10 h-10 rounded-full bg-yellow-400 text-black hover:bg-yellow-300 flex items-center justify-center transition">
+                        <i class="fas fa-play text-lg ml-0.5" id="play-pause-icon"></i>
                     </button>
-                    <button onclick="playNext()" class="text-gray-300 hover:text-white transition" title="Berikutnya">
+                    <button onclick="playNext()" class="sv-muted hover:text-yellow-400 transition" title="Berikutnya">
                         <i class="fas fa-step-forward text-base"></i>
                     </button>
-                    <div class="hidden md:flex items-center gap-1 text-xs text-gray-400 ml-2">
+                    <div class="hidden md:flex items-center gap-1 text-xs sv-muted ml-2">
                         <span id="current-time">0:00</span>
                         <span>/</span>
                         <span id="total-duration">0:00</span>
@@ -430,9 +600,9 @@
 
                 <!-- Info Lagu Aktif (Tengah) -->
                 <div class="flex items-center gap-3 flex-1 justify-center max-w-md min-w-0">
-                    <div class="relative w-11 h-11 rounded overflow-hidden bg-zinc-800 flex-shrink-0">
-                        <img id="player-cover" src="https://placehold.co/100x100/212121/ef4444?text=Music" alt="Cover" class="w-full h-full object-cover">
-                        <div id="playing-indicator" class="hidden absolute inset-0 bg-black/50 flex items-center justify-center gap-0.5">
+                    <div class="relative w-11 h-11 rounded overflow-hidden sv-surface-2 border flex-shrink-0">
+                        <img id="player-cover" src="https://placehold.co/100x100/121215/eab308?text=Music" alt="Cover" class="w-full h-full object-cover">
+                        <div id="playing-indicator" class="hidden absolute inset-0 bg-black/55 flex items-center justify-center gap-0.5">
                             <span class="eq-bar"></span>
                             <span class="eq-bar"></span>
                             <span class="eq-bar"></span>
@@ -440,88 +610,88 @@
                     </div>
                     <div class="min-w-0 flex-1">
                         <div class="flex items-center gap-2">
-                            <h4 id="player-title" class="text-sm font-semibold text-white truncate">Pilih lagu untuk mulai</h4>
+                            <h4 id="player-title" class="text-sm font-semibold truncate">Pilih lagu untuk mulai</h4>
                             <span id="player-badge" class="hidden text-[9px] px-1.5 py-0.5 rounded font-bold uppercase">YT</span>
                         </div>
-                        <p id="player-artist" class="text-xs text-gray-400 truncate">StreamVibe Player</p>
+                        <p id="player-artist" class="text-xs sv-muted truncate">StreamVibe Player</p>
                     </div>
-                    <button onclick="toggleCurrentFavorite()" id="player-fav-btn" class="text-gray-400 hover:text-red-500 p-2 transition" title="Sukai lagu">
+                    <button onclick="toggleCurrentFavorite()" id="player-fav-btn" class="sv-muted hover:text-yellow-400 p-2 transition" title="Sukai lagu">
                         <i class="far fa-heart"></i>
                     </button>
                 </div>
 
                 <!-- Kontrol Volume (Kanan) -->
                 <div class="hidden sm:flex items-center justify-end gap-3 w-1/4">
-                    <button onclick="toggleMute()" id="mute-btn" class="text-gray-300 hover:text-white text-sm">
+                    <button onclick="toggleMute()" id="mute-btn" class="sv-muted hover:text-yellow-400 text-sm">
                         <i class="fas fa-volume-up" id="volume-icon"></i>
                     </button>
                     <input type="range" id="volume-slider" value="80" min="0" max="100" oninput="setVolume(this.value)"
-                        class="w-24 h-1 bg-white/20 rounded-lg appearance-none cursor-pointer accent-white">
+                        class="w-24 h-1 bg-yellow-400/30 rounded-lg appearance-none cursor-pointer accent-yellow-400">
                 </div>
 
             </div>
         </footer>
 
         <!-- Navigasi Bawah Khusus Mobile (PWA Feel) -->
-        <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 h-14 bg-[#0a0a0a]/95 backdrop-blur-md border-t border-white/10 flex items-center justify-around px-2">
-            <button onclick="switchTab('discover')" class="flex flex-col items-center justify-center text-white text-[10px] gap-1">
+        <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 h-14 sv-surface/95 backdrop-blur-md border-t flex items-center justify-around px-2">
+            <button onclick="switchWorkspace('user'); switchTab('discover')" class="flex flex-col items-center justify-center text-yellow-400 text-[10px] gap-1 font-semibold">
                 <i class="fas fa-home text-base"></i>
                 <span>Beranda</span>
             </button>
-            <button onclick="switchTab('youtube')" class="flex flex-col items-center justify-center text-gray-400 hover:text-white text-[10px] gap-1">
+            <button onclick="switchWorkspace('user'); switchTab('youtube')" class="flex flex-col items-center justify-center sv-muted text-[10px] gap-1">
                 <i class="fas fa-compass text-base"></i>
                 <span>Eksplorasi</span>
             </button>
-            <button onclick="switchTab('soundcloud')" class="flex flex-col items-center justify-center text-gray-400 hover:text-white text-[10px] gap-1">
-                <i class="fab fa-soundcloud text-base text-orange-500"></i>
-                <span>SoundCloud</span>
-            </button>
-            <button onclick="switchTab('joox-alt')" class="flex flex-col items-center justify-center text-gray-400 hover:text-white text-[10px] gap-1">
-                <i class="fas fa-compact-disc text-base text-purple-400"></i>
+            <button onclick="switchWorkspace('user'); switchTab('joox-alt')" class="flex flex-col items-center justify-center sv-muted text-[10px] gap-1">
+                <i class="fas fa-compact-disc text-base"></i>
                 <span>Deezer</span>
+            </button>
+            <button onclick="switchWorkspace('admin')" class="flex flex-col items-center justify-center sv-muted text-[10px] gap-1">
+                <i class="fas fa-user-shield text-base"></i>
+                <span>Admin</span>
             </button>
         </nav>
     </div>
 
     <!-- Modal Pengaturan API Key Gratis -->
     <div id="api-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-dark-800 border border-dark-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5">
-            <div class="flex items-center justify-between border-b border-dark-700 pb-3">
+        <div class="sv-surface border rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5">
+            <div class="flex items-center justify-between border-b pb-3" style="border-color: var(--sv-border);">
                 <h3 class="text-lg font-bold flex items-center gap-2">
-                    <i class="fas fa-key text-yellow-500"></i> Konfigurasi API Gratis
+                    <i class="fas fa-key text-yellow-400"></i> Konfigurasi API Gratis
                 </h3>
-                <button onclick="toggleApiModal()" class="text-gray-400 hover:text-white">
+                <button onclick="toggleApiModal()" class="sv-muted hover:text-yellow-400">
                     <i class="fas fa-times"></i>
                 </button>
             </div>
 
-            <div class="space-y-4 text-sm text-gray-300">
-                <div class="bg-dark-900/60 p-4 rounded-xl border border-dark-700 space-y-2">
+            <div class="space-y-4 text-sm">
+                <div class="sv-surface-2 p-4 rounded-xl border space-y-2">
                     <div class="flex items-center justify-between">
-                        <label class="font-semibold text-white flex items-center gap-2">
-                            <i class="fab fa-youtube text-red-500"></i> YouTube Data API v3 Key
+                        <label class="font-semibold flex items-center gap-2">
+                            <i class="fab fa-youtube text-yellow-400"></i> YouTube Data API v3 Key
                         </label>
-                        <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" class="text-xs text-brand-400 hover:underline">
+                        <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" class="text-xs font-bold underline">
                             Dapatkan Gratis <i class="fas fa-external-link-alt text-[10px]"></i>
                         </a>
                     </div>
-                    <p class="text-xs text-gray-400">Digunakan untuk mencari jutaan lagu dari YouTube Music secara real-time.</p>
+                    <p class="text-xs sv-muted">Digunakan untuk mencari jutaan lagu dari YouTube Music secara real-time.</p>
                     <input type="password" id="yt-api-key-input" placeholder="Tempel AIzaSy... di sini" 
-                        class="w-full bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-xs text-white focus:border-brand-500 focus:outline-none">
+                        class="w-full sv-surface border rounded-lg px-3 py-2 text-xs focus:border-yellow-400 focus:outline-none">
                 </div>
 
-                <div class="bg-dark-900/60 p-4 rounded-xl border border-dark-700 space-y-2 text-xs">
-                    <p class="font-semibold text-white"><i class="fas fa-info-circle text-blue-400 mr-1"></i> Status Platform Lainnya:</p>
-                    <ul class="list-disc list-inside text-gray-400 space-y-1">
-                        <li><strong class="text-orange-400">SoundCloud:</strong> Berjalan otomatis menggunakan <em>Widget API</em> tanpa perlu API Key.</li>
-                        <li><strong class="text-purple-400">Deezer API (Alternatif JOOX):</strong> Terhubung langsung ke <code>api.deezer.com</code> menggunakan JSONP untuk memuat Top Charts & pencarian lagu gratis tanpa API Key.</li>
+                <div class="sv-surface-2 p-4 rounded-xl border space-y-2 text-xs">
+                    <p class="font-semibold"><i class="fas fa-info-circle text-yellow-400 mr-1"></i> Status Platform Lainnya:</p>
+                    <ul class="list-disc list-inside sv-muted space-y-1">
+                        <li><strong>SoundCloud:</strong> Berjalan otomatis menggunakan <em>Widget API</em> tanpa perlu API Key.</li>
+                        <li><strong>Deezer API (Alternatif JOOX):</strong> Terhubung langsung ke <code>api.deezer.com</code> menggunakan JSONP.</li>
                     </ul>
                 </div>
             </div>
 
             <div class="flex justify-end gap-2 pt-2">
-                <button onclick="toggleApiModal()" class="px-4 py-2 rounded-xl bg-dark-700 hover:bg-dark-600 text-xs font-medium">Batal</button>
-                <button onclick="saveApiKey()" class="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold">Simpan Pengaturan</button>
+                <button onclick="toggleApiModal()" class="px-4 py-2 rounded-xl sv-surface-2 border text-xs font-medium">Batal</button>
+                <button onclick="saveApiKey()" class="px-4 py-2 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-black text-xs font-extrabold">Simpan Pengaturan</button>
             </div>
         </div>
     </div>
@@ -545,6 +715,11 @@
         let progressInterval = null;
         let favorites = JSON.parse(localStorage.getItem('streamvibe_favs') || '[]');
         let ytApiKey = localStorage.getItem('streamvibe_yt_key') || '';
+        let themeMode = localStorage.getItem('streamvibe_theme') || 'dark';
+        let currentWorkspace = 'user';
+        let customTracks = JSON.parse(localStorage.getItem('streamvibe_admin_tracks') || '[]');
+        let playLogs = JSON.parse(localStorage.getItem('streamvibe_play_logs') || '[]');
+        let workerConfig = JSON.parse(localStorage.getItem('streamvibe_worker_cfg') || '{"url":"","region":"ID"}');
 
         const curatedTracks = [
             {
@@ -597,6 +772,261 @@
             }
         ];
 
+        function allAvailableTracks() {
+            return [...customTracks, ...curatedTracks];
+        }
+
+        // ==========================================
+        // DUAL MODE TEMA (GELAP / TERANG) & WORKSPACE
+        // ==========================================
+        function applyThemeMode(mode) {
+            themeMode = mode;
+            localStorage.setItem('streamvibe_theme', mode);
+            const root = document.documentElement;
+            root.classList.remove('dark', 'light');
+            root.classList.add(mode);
+
+            const isDark = mode === 'dark';
+            const metaTheme = document.getElementById('meta-theme-color');
+            if (metaTheme) metaTheme.setAttribute('content', isDark ? '#09090b' : '#fffbeb');
+
+            const label = isDark ? 'Mode Terang' : 'Mode Gelap';
+            const headerText = isDark ? 'Terang' : 'Gelap';
+            const iconClass = isDark ? 'fas fa-sun text-yellow-400' : 'fas fa-moon text-yellow-500';
+
+            const tLabel = document.getElementById('theme-label');
+            const tIcon = document.getElementById('theme-icon');
+            const hText = document.getElementById('header-theme-text');
+            const hIcon = document.getElementById('header-theme-icon');
+            if (tLabel) tLabel.textContent = label;
+            if (tIcon) tIcon.className = iconClass;
+            if (hText) hText.textContent = headerText;
+            if (hIcon) hIcon.className = iconClass;
+        }
+
+        function toggleThemeMode() {
+            applyThemeMode(themeMode === 'dark' ? 'light' : 'dark');
+            showToast(`Tema diubah ke mode ${themeMode === 'dark' ? 'Gelap (Kuning-Hitam)' : 'Terang (Kuning-Putih)'}`, 'info');
+        }
+
+        function switchWorkspace(ws) {
+            currentWorkspace = ws;
+            const userWs = document.getElementById('user-workspace');
+            const adminWs = document.getElementById('admin-workspace');
+            const userNav = document.getElementById('user-sidebar-nav');
+            const adminNav = document.getElementById('admin-sidebar-nav');
+            const wsUserBtn = document.getElementById('ws-btn-user');
+            const wsAdminBtn = document.getElementById('ws-btn-admin');
+            const headerWsLabel = document.getElementById('header-ws-label');
+
+            if (ws === 'admin') {
+                userWs.classList.add('hidden');
+                adminWs.classList.remove('hidden');
+                userNav.classList.add('hidden');
+                adminNav.classList.remove('hidden');
+                wsAdminBtn.className = 'py-1.5 rounded-lg bg-yellow-400 text-black transition';
+                wsUserBtn.className = 'py-1.5 rounded-lg sv-muted hover:text-yellow-400 transition';
+                if (headerWsLabel) headerWsLabel.textContent = 'Player';
+                renderAdminDashboard();
+            } else {
+                adminWs.classList.add('hidden');
+                userWs.classList.remove('hidden');
+                adminNav.classList.add('hidden');
+                userNav.classList.remove('hidden');
+                wsUserBtn.className = 'py-1.5 rounded-lg bg-yellow-400 text-black transition';
+                wsAdminBtn.className = 'py-1.5 rounded-lg sv-muted hover:text-yellow-400 transition';
+                if (headerWsLabel) headerWsLabel.textContent = 'Admin';
+            }
+        }
+
+        function switchAdminSection(section) {
+            ['overview', 'tracks', 'api', 'backup'].forEach(sec => {
+                const el = document.getElementById('admin-sec-' + sec);
+                const btn = document.getElementById('admin-nav-' + sec);
+                if (el) el.classList.toggle('hidden', sec !== section);
+                if (btn) {
+                    btn.className = sec === section
+                        ? 'admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-yellow-400 text-black font-semibold text-sm transition'
+                        : 'admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl sv-muted hover:bg-yellow-400/15 font-medium text-sm transition';
+                }
+            });
+            renderAdminDashboard();
+        }
+
+        function recordPlayLog(track) {
+            playLogs.unshift({
+                title: track.title,
+                artist: track.artist,
+                source: track.source,
+                time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+            });
+            playLogs = playLogs.slice(0, 20);
+            localStorage.setItem('streamvibe_play_logs', JSON.stringify(playLogs));
+        }
+
+        function renderAdminDashboard() {
+            const totalTracks = allAvailableTracks().length;
+            const totalPlays = playLogs.length;
+            document.getElementById('stat-total-tracks').textContent = totalTracks;
+            document.getElementById('stat-fav-count').textContent = favorites.length;
+            document.getElementById('stat-play-count').textContent = totalPlays;
+            document.getElementById('stat-worker-status').textContent = workerConfig.url ? 'Terhubung' : 'Belum Diatur';
+            document.getElementById('admin-custom-count').textContent = customTracks.length;
+
+            document.getElementById('admin-worker-url').value = workerConfig.url || '';
+            document.getElementById('admin-region').value = workerConfig.region || 'ID';
+
+            const logsEl = document.getElementById('admin-play-logs');
+            if (playLogs.length === 0) {
+                logsEl.innerHTML = '<p class="py-3 sv-muted italic">Belum ada riwayat pemutaran.</p>';
+            } else {
+                logsEl.innerHTML = playLogs.map(log => `
+                    <div class="py-2.5 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="font-semibold truncate">${log.title}</p>
+                            <p class="sv-muted truncate">${log.artist} • <span class="uppercase text-yellow-400">${log.source}</span></p>
+                        </div>
+                        <span class="sv-muted flex-shrink-0">${log.time}</span>
+                    </div>
+                `).join('');
+            }
+
+            const listEl = document.getElementById('admin-custom-tracks-list');
+            if (customTracks.length === 0) {
+                listEl.innerHTML = '<p class="sv-muted italic">Belum ada lagu kustom yang ditambahkan.</p>';
+            } else {
+                listEl.innerHTML = customTracks.map((t, idx) => `
+                    <div class="flex items-center justify-between gap-3 p-3 rounded-xl sv-surface-2 border">
+                        <div class="min-w-0">
+                            <p class="font-bold truncate">${t.title}</p>
+                            <p class="sv-muted truncate">${t.artist} • <span class="uppercase text-yellow-400">${t.source}</span></p>
+                        </div>
+                        <div class="flex items-center gap-2 flex-shrink-0">
+                            <button onclick="playTrack(customTracks[${idx}], customTracks)" class="px-2.5 py-1 rounded bg-yellow-400 text-black font-bold">Putar</button>
+                            <button onclick="deleteCustomTrack(${idx})" class="px-2.5 py-1 rounded bg-red-600 text-white font-bold">Hapus</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function addCustomTrack(e) {
+            e.preventDefault();
+            const title = document.getElementById('admin-track-title').value.trim();
+            const artist = document.getElementById('admin-track-artist').value.trim();
+            const source = document.getElementById('admin-track-source').value;
+            const rawId = document.getElementById('admin-track-id').value.trim();
+            if (!title || !artist || !rawId) return;
+
+            let cover = 'https://placehold.co/300x300/121215/eab308?text=Custom';
+            let previewUrl = '';
+            if (source === 'youtube') {
+                cover = `https://i.ytimg.com/vi/${rawId}/hqdefault.jpg`;
+            } else if (source === 'deezer') {
+                previewUrl = rawId;
+            }
+
+            customTracks.unshift({
+                id: `custom_${Date.now()}`,
+                source,
+                title,
+                artist,
+                cover,
+                previewUrl,
+                duration: 0
+            });
+            localStorage.setItem('streamvibe_admin_tracks', JSON.stringify(customTracks));
+            e.target.reset();
+            renderTracks(allAvailableTracks(), 'tracks-grid');
+            renderAdminDashboard();
+            showToast('Lagu kustom berhasil ditambahkan!', 'success');
+        }
+
+        function deleteCustomTrack(idx) {
+            customTracks.splice(idx, 1);
+            localStorage.setItem('streamvibe_admin_tracks', JSON.stringify(customTracks));
+            renderTracks(allAvailableTracks(), 'tracks-grid');
+            renderAdminDashboard();
+            showToast('Lagu kustom dihapus.', 'info');
+        }
+
+        function saveAdminWorkerConfig() {
+            workerConfig = {
+                url: document.getElementById('admin-worker-url').value.trim().replace(/\/+$/, ''),
+                region: (document.getElementById('admin-region').value.trim() || 'ID').toUpperCase()
+            };
+            localStorage.setItem('streamvibe_worker_cfg', JSON.stringify(workerConfig));
+            renderAdminDashboard();
+            showToast('Konfigurasi Cloudflare Worker disimpan!', 'success');
+        }
+
+        async function testWorkerConnection() {
+            if (!workerConfig.url) {
+                showToast('Isi URL Cloudflare Worker terlebih dahulu.', 'error');
+                return;
+            }
+            try {
+                const res = await fetch(`${workerConfig.url}/api/status`);
+                const data = await res.json();
+                showToast(`Worker OK! Region: ${data.region || 'ID'} | YT Key: ${data.hasYoutubeKey ? 'Aktif' : 'Kosong'}`, 'success');
+            } catch (err) {
+                showToast('Gagal menghubungi Worker /api/status.', 'error');
+            }
+        }
+
+        function exportAdminBackup() {
+            const payload = {
+                favorites,
+                customTracks,
+                playLogs,
+                workerConfig,
+                themeMode
+            };
+            document.getElementById('admin-backup-json').value = JSON.stringify(payload, null, 2);
+            showToast('Backup JSON berhasil dibuat.', 'success');
+        }
+
+        function importAdminBackup() {
+            try {
+                const raw = document.getElementById('admin-backup-json').value.trim();
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed.favorites)) {
+                    favorites = parsed.favorites;
+                    localStorage.setItem('streamvibe_favs', JSON.stringify(favorites));
+                }
+                if (Array.isArray(parsed.customTracks)) {
+                    customTracks = parsed.customTracks;
+                    localStorage.setItem('streamvibe_admin_tracks', JSON.stringify(customTracks));
+                }
+                if (parsed.workerConfig) {
+                    workerConfig = parsed.workerConfig;
+                    localStorage.setItem('streamvibe_worker_cfg', JSON.stringify(workerConfig));
+                }
+                if (parsed.themeMode) applyThemeMode(parsed.themeMode);
+                renderFavorites();
+                renderTracks(allAvailableTracks(), 'tracks-grid');
+                renderAdminDashboard();
+                showToast('Backup JSON berhasil diimport!', 'success');
+            } catch (err) {
+                showToast('Format JSON tidak valid.', 'error');
+            }
+        }
+
+        function resetAdminData() {
+            localStorage.removeItem('streamvibe_favs');
+            localStorage.removeItem('streamvibe_admin_tracks');
+            localStorage.removeItem('streamvibe_play_logs');
+            localStorage.removeItem('streamvibe_worker_cfg');
+            favorites = [];
+            customTracks = [];
+            playLogs = [];
+            workerConfig = { url: '', region: 'ID' };
+            renderFavorites();
+            renderTracks(curatedTracks, 'tracks-grid');
+            renderAdminDashboard();
+            showToast('Semua data lokal telah direset.', 'info');
+        }
+
         // ==========================================
         // INISIALISASI PLAYER (YOUTUBE & SOUNDCLOUD)
         // ==========================================
@@ -642,25 +1072,28 @@
             html5Audio.addEventListener('pause', () => setPlayingState(false));
             html5Audio.addEventListener('ended', () => playNext());
 
+            applyThemeMode(themeMode);
             updateApiStatusUI();
             if (ytApiKey) {
                 document.getElementById('yt-api-key-input').value = ytApiKey;
             }
 
-            currentQueue = [...curatedTracks];
-            renderTracks(curatedTracks, 'tracks-grid');
-            renderHorizontalGridList(curatedTracks, 'quick-picks-grid');
-            renderHorizontalGridList(curatedTracks, 'long-duration-grid');
-            renderHorizontalGridList(curatedTracks, 'popular-indonesia-grid');
+            const initialList = allAvailableTracks();
+            currentQueue = [...initialList];
+            renderTracks(initialList, 'tracks-grid');
+            renderHorizontalGridList(initialList, 'quick-picks-grid');
+            renderHorizontalGridList(initialList, 'long-duration-grid');
+            renderHorizontalGridList(initialList, 'popular-indonesia-grid');
             renderFavorites();
+            renderAdminDashboard();
 
             initPWA();
             fetchTopHits();
 
-            if (ytApiKey) {
+            if (ytApiKey || workerConfig.url) {
                 fetchYouTubeTrendingMusic();
             } else {
-                showToast('Pasang YouTube API Key Gratis untuk memuat musik YouTube terbaru!', 'info');
+                showToast('Pasang YouTube API Key Gratis atau Worker URL untuk musik terbaru!', 'info');
             }
         });
 
@@ -685,6 +1118,7 @@
             }
             currentIndex = currentQueue.findIndex(t => t.id === track.id);
             currentTrack = track;
+            recordPlayLog(track);
 
             stopAllPlayers();
             updatePlayerUI(track);
@@ -951,12 +1385,15 @@
         let ytTrendingTracks = [];
 
         async function fetchYouTubeTrendingMusic() {
-            if (!ytApiKey) return;
+            if (!ytApiKey && !workerConfig.url) return;
             const sectionTitle = document.getElementById('section-title');
-            sectionTitle.innerHTML = 'Musik YouTube Terbaru <i class="fas fa-spinner fa-spin text-sm text-red-500 ml-2"></i>';
+            sectionTitle.innerHTML = 'Musik YouTube Terbaru <i class="fas fa-spinner fa-spin text-sm text-yellow-400 ml-2"></i>';
 
             try {
-                const url = `https://www.googleapis.com/youtube/v3/videos?part=snippet&chart=mostPopular&videoCategoryId=10&regionCode=ID&maxResults=10&key=${ytApiKey}`;
+                const region = workerConfig.region || 'ID';
+                const url = workerConfig.url
+                    ? `${workerConfig.url}/api/yt-trending?region=${encodeURIComponent(region)}`
+                    : `https://www.googleapis.com/youtube/v3/videos?part=snippet&chart=mostPopular&videoCategoryId=10&regionCode=${encodeURIComponent(region)}&maxResults=10&key=${ytApiKey}`;
                 const res = await fetch(url);
                 const data = await res.json();
 
@@ -970,8 +1407,8 @@
                         duration: 0
                     }));
                     sectionTitle.textContent = 'Trending Musik YouTube Indonesia';
-                    renderTracks(ytTrendingTracks, 'tracks-grid');
-                    currentQueue = [...ytTrendingTracks];
+                    renderTracks([...customTracks, ...ytTrendingTracks], 'tracks-grid');
+                    currentQueue = [...customTracks, ...ytTrendingTracks];
                 } else if (data.error) {
                     sectionTitle.textContent = 'Mix lagu';
                     showToast('YouTube API Error: ' + data.error.message, 'error');
@@ -1328,11 +1765,11 @@
 
         function getSourceBadge(source) {
             if (source === 'youtube') {
-                return { label: 'YouTube', icon: 'fab fa-youtube', classes: 'bg-red-600/90 text-white' };
+                return { label: 'YouTube', icon: 'fab fa-youtube', classes: 'bg-yellow-400 text-black' };
             } else if (source === 'soundcloud') {
-                return { label: 'SoundCloud', icon: 'fab fa-soundcloud', classes: 'bg-orange-500/90 text-white' };
+                return { label: 'SoundCloud', icon: 'fab fa-soundcloud', classes: 'bg-orange-500 text-white' };
             } else {
-                return { label: 'Deezer', icon: 'fas fa-compact-disc', classes: 'bg-purple-600/90 text-white' };
+                return { label: 'Deezer', icon: 'fas fa-compact-disc', classes: 'bg-zinc-900 text-yellow-400 border border-yellow-400/50' };
             }
         }
 
@@ -1372,11 +1809,11 @@
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
             const colors = {
-                success: 'bg-emerald-600 border-emerald-500',
-                error: 'bg-red-600 border-red-500',
-                info: 'bg-dark-700 border-dark-600'
+                success: 'bg-yellow-400 text-black border-yellow-500 font-bold',
+                error: 'bg-red-600 text-white border-red-500 font-semibold',
+                info: 'sv-surface border-yellow-400 font-semibold'
             };
-            toast.className = `${colors[type]} border text-white text-xs font-medium px-4 py-3 rounded-xl shadow-xl transition-all duration-300 transform translate-y-0 opacity-100`;
+            toast.className = `${colors[type]} border text-xs px-4 py-3 rounded-xl shadow-xl transition-all duration-300 transform translate-y-0 opacity-100`;
             toast.textContent = msg;
             container.appendChild(toast);
 
