@@ -144,7 +144,33 @@
         }
         #app-splash.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
     </style>
-</head>
+<style>
+#expanded-player{position:fixed;inset:0;z-index:70;background:#080808;color:#f5f5f5;display:none;overflow:hidden}
+#expanded-player.is-open{display:flex;flex-direction:column}
+#expanded-player .ep-top{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid #252525;background:#080808}
+#expanded-player .ep-main{min-height:0;flex:1;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(340px,.9fr);gap:clamp(20px,4vw,72px);padding:clamp(18px,4vw,64px);align-items:center}
+#expanded-player .ep-art{width:min(100%,min(56vh,560px));aspect-ratio:1;margin:auto;object-fit:cover;border-radius:12px;box-shadow:0 22px 90px #000}
+#expanded-player .ep-video{width:100%;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;display:none}
+#expanded-player.video-mode .ep-art{display:none}
+#expanded-player.video-mode .ep-video{display:block}
+#expanded-player .ep-video iframe{width:100%!important;height:100%!important}
+#expanded-player .ep-panel{height:min(70vh,690px);min-height:0;display:flex;flex-direction:column}
+#expanded-player .ep-tabs{display:flex;border-bottom:1px solid #303030}
+#expanded-player .ep-tab{flex:1;padding:14px 8px;font-size:12px;font-weight:800;color:#999;border-bottom:2px solid transparent}
+#expanded-player .ep-tab.active{color:#fff;border-color:#facc15}
+#expanded-player .ep-queue{overflow:auto;min-height:0;flex:1;padding-top:12px}
+#expanded-player .ep-row{display:flex;align-items:center;gap:12px;padding:9px;border-bottom:1px solid #202020;border-radius:6px;text-align:left;width:100%}
+#expanded-player .ep-row:hover,#expanded-player .ep-row.current{background:#242424}
+#expanded-player .ep-row img{width:42px;height:42px;border-radius:5px;object-fit:cover}
+#expanded-player .ep-action{width:36px;height:36px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:#242424}
+#expanded-player .ep-action:hover{background:#3a3a3a}
+#expanded-player .ep-bottom{padding:16px clamp(18px,4vw,64px) 22px;border-top:1px solid #252525;background:#101010}
+#expanded-player .ep-progress{width:100%;accent-color:#facc15}
+#expanded-player .ep-menu{position:absolute;right:20px;bottom:72px;z-index:5;width:230px;background:#252525;border:1px solid #444;border-radius:10px;padding:7px;box-shadow:0 12px 40px #000a}
+#expanded-player .ep-menu button{display:block;width:100%;text-align:left;padding:10px;border-radius:6px;font-size:12px}
+#expanded-player .ep-menu button:hover{background:#3b3b3b}
+@media(max-width:760px){#expanded-player .ep-top{height:54px;padding:0 14px}#expanded-player .ep-main{display:flex;flex-direction:column;align-items:stretch;gap:18px;padding:18px 16px 8px;overflow:auto}#expanded-player .ep-art{width:min(74vw,340px);flex-shrink:0}#expanded-player .ep-panel{height:44vh;min-height:250px}#expanded-player .ep-bottom{padding:12px 16px 18px}}
+</style></head>
 <body class="font-sans antialiased selection:bg-yellow-400 selection:text-black overflow-x-hidden" style="background-color: var(--sv-bg); color: var(--sv-text);">
     <div id="app-splash" aria-label="StreamVibe" role="img"></div>
 
@@ -545,8 +571,21 @@
             </main>
         </div>
 
+        <section id="expanded-player" aria-label="Pemutar musik" aria-hidden="true">
+<header class="ep-top">
+<button onclick="closeExpandedPlayer()" class="flex items-center gap-3 text-sm font-semibold hover:text-yellow-400"><i class="fas fa-chevron-down text-lg"></i><span>STREAMVIBE</span></button>
+<div class="flex items-center gap-2"><button onclick="togglePlayerMode()" id="ep-mode-btn" class="px-3 py-2 rounded-full bg-zinc-800 text-xs font-bold"><i class="fas fa-video mr-1"></i> Putar video</button><button onclick="toggleExpandedMenu()" class="ep-action" title="Opsi lainnya"><i class="fas fa-ellipsis-v"></i></button></div>
+</header>
+<main class="ep-main">
+<div class="flex flex-col items-center gap-5 min-w-0"><img id="ep-cover" class="ep-art" src="https://placehold.co/600x600/121215/eab308?text=StreamVibe" alt="Sampul lagu"><div id="ep-video-stage" class="ep-video"></div><div class="w-full max-w-[560px] flex items-center gap-3"><div class="min-w-0 flex-1"><h2 id="ep-title" class="text-xl md:text-2xl font-black truncate">Pilih lagu untuk mulai</h2><p id="ep-artist" class="text-sm text-zinc-400 truncate mt-1">StreamVibe</p></div><button onclick="toggleCurrentFavorite()" class="ep-action text-lg" title="Sukai lagu"><i class="far fa-heart"></i></button></div></div>
+<aside class="ep-panel"><div class="ep-tabs"><button class="ep-tab active" data-ep-tab="queue" onclick="setExpandedTab('queue',this)">BERIKUTNYA</button><button class="ep-tab" data-ep-tab="lyrics" onclick="setExpandedTab('lyrics',this)">LIRIK</button><button class="ep-tab" data-ep-tab="comments" onclick="setExpandedTab('comments',this)">KOMENTAR</button><button class="ep-tab" data-ep-tab="related" onclick="setExpandedTab('related',this)">TERKAIT</button></div>
+<div class="flex items-center justify-between gap-3 py-4 text-xs"><div><span class="text-zinc-500">Diputar dari</span><p id="ep-source" class="font-bold mt-1">StreamVibe Mix</p></div><button onclick="toggleShuffle()" id="ep-shuffle-btn" class="ep-action" title="Acak antrean"><i class="fas fa-shuffle"></i></button></div><div id="ep-tab-content" class="ep-queue"></div></aside>
+</main>
+<footer class="ep-bottom"><input id="ep-progress" class="ep-progress mb-3" type="range" min="0" max="100" value="0" oninput="seekTo(this.value)"><div class="flex items-center justify-between gap-3"><div class="hidden sm:block min-w-0 w-1/4"><p id="ep-mini-title" class="text-sm font-bold truncate"></p><p id="ep-mini-artist" class="text-xs text-zinc-400 truncate"></p></div><div class="flex items-center justify-center gap-5 flex-1"><button onclick="toggleShuffle()" class="text-zinc-400 hover:text-yellow-400" title="Acak"><i class="fas fa-shuffle"></i></button><button onclick="playPrevious()" class="text-lg"><i class="fas fa-step-backward"></i></button><button onclick="togglePlayPause()" class="w-12 h-12 rounded-full bg-white text-black text-lg"><i id="ep-play-icon" class="fas fa-play"></i></button><button onclick="playNext()" class="text-lg"><i class="fas fa-step-forward"></i></button><button onclick="toggleRepeat()" id="ep-repeat-btn" class="text-zinc-400 hover:text-yellow-400" title="Ulangi"><i class="fas fa-repeat"></i></button></div><div class="hidden sm:flex items-center justify-end gap-2 w-1/4 text-xs text-zinc-400"><span id="ep-current-time">0:00</span><span>/</span><span id="ep-total-time">0:00</span></div></div></footer>
+<div id="ep-menu" class="ep-menu hidden"><button onclick="addCurrentToQueue();toggleExpandedMenu()"><i class="fas fa-list mr-2"></i> Tambahkan ke antrean</button><button onclick="toggleCurrentFavorite();toggleExpandedMenu()"><i class="far fa-heart mr-2"></i> Sukai lagu</button><button onclick="shareCurrentTrack()"><i class="fas fa-share mr-2"></i> Bagikan</button><button onclick="openCurrentOnYouTube()"><i class="fab fa-youtube mr-2"></i> Buka di YouTube</button></div>
+</section>
         <!-- Hidden Media Players (Engine Pemutar Audio) -->
-        <div class="fixed -left-[9999px] -top-[9999px] w-64 h-64 pointer-events-none opacity-0">
+        <div id="yt-player-home" class="fixed -left-[9999px] -top-[9999px] w-64 h-64 pointer-events-none opacity-0">
             <div id="yt-player-container"></div>
         </div>
 
@@ -580,7 +619,7 @@
                 <!-- Info Lagu Aktif (Tengah) -->
                 <div class="flex items-center gap-3 flex-1 justify-center max-w-md min-w-0">
                     <div class="relative w-12 h-12 rounded-lg overflow-hidden sv-surface-2 border flex-shrink-0">
-                        <img id="player-cover" src="https://placehold.co/100x100/121215/eab308?text=Music" alt="Cover" class="w-full h-full object-cover">
+                        <img id="player-cover" onclick="openExpandedPlayer()" src="https://placehold.co/100x100/121215/eab308?text=Music" alt="Cover" class="w-full h-full object-cover cursor-pointer">
                         <div id="playing-indicator" class="hidden absolute inset-0 bg-black/55 flex items-center justify-center gap-0.5">
                             <span class="eq-bar"></span>
                             <span class="eq-bar"></span>
@@ -589,7 +628,7 @@
                     </div>
                     <div class="min-w-0 flex-1">
                         <div class="flex items-center gap-2">
-                            <h4 id="player-title" class="text-sm font-semibold truncate">Pilih lagu untuk mulai</h4>
+                            <h4 id="player-title" onclick="openExpandedPlayer()" class="text-sm font-semibold truncate cursor-pointer hover:text-yellow-400">Pilih lagu untuk mulai</h4>
                             <span id="player-badge" class="hidden text-[9px] px-1.5 py-0.5 rounded font-bold uppercase">YT</span>
                         </div>
                         <p id="player-artist" class="text-xs sv-muted truncate">StreamVibe Player</p>
@@ -1016,10 +1055,11 @@
                 playerVars: {
                     'playsinline': 1,
                     'controls': 0,
-                    'disablekb': 1
+                    'disablekb': 1,
+                    'rel': 0
                 },
                 events: {
-                    'onReady': () => { isYtReady = true; },
+                    'onReady': () => { isYtReady = true; moveYouTubeFrameHome(); },
                     'onStateChange': onYtStateChange,
                     'onError': () => {
                         showToast('Video YouTube ini dibatasi pemutarannya oleh pemilik.', 'error');
@@ -1035,7 +1075,9 @@
             } else if (event.data === YT.PlayerState.PAUSED) {
                 setPlayingState(false);
             } else if (event.data === YT.PlayerState.ENDED) {
-                playNext();
+                if (expandedRepeat === 'one') { ytPlayer.seekTo(0, true); ytPlayer.playVideo(); }
+                else if (expandedRepeat === 'all' || currentIndex < currentQueue.length - 1 || expandedShuffle) playNext();
+                else setPlayingState(false);
             }
         }
 
@@ -1069,6 +1111,22 @@
             clearInterval(progressInterval);
         }
 
+        let expandedPlayerMode = 'audio', expandedShuffle = false, expandedRepeat = 'off';
+        function openExpandedPlayer(){const p=document.getElementById('expanded-player');p.classList.add('is-open');p.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';renderExpandedPlayer();if(expandedPlayerMode==='video')moveYouTubeFrameToVideo();}
+        function closeExpandedPlayer(){const p=document.getElementById('expanded-player');p.classList.remove('is-open');p.setAttribute('aria-hidden','true');document.body.style.overflow='';document.getElementById('ep-menu').classList.add('hidden');}
+        function setPlayerMode(mode){expandedPlayerMode=mode==='video'?'video':'audio';const p=document.getElementById('expanded-player'),b=document.getElementById('ep-mode-btn');p.classList.toggle('video-mode',expandedPlayerMode==='video');b.innerHTML=expandedPlayerMode==='video'?'<i class="fas fa-music mr-1"></i> Mode musik':'<i class="fas fa-video mr-1"></i> Putar video';if(expandedPlayerMode==='video')moveYouTubeFrameToVideo();else moveYouTubeFrameHome();}
+        function togglePlayerMode(){if(!currentTrack){showToast('Pilih lagu terlebih dahulu.','info');return;}setPlayerMode(expandedPlayerMode==='audio'?'video':'audio');}
+        function moveYouTubeFrameToVideo(){if(!ytPlayer||!ytPlayer.getIframe)return;const frame=ytPlayer.getIframe(),stage=document.getElementById('ep-video-stage');if(frame&&stage&&frame.parentElement!==stage)stage.appendChild(frame);if(frame){frame.style.width='100%';frame.style.height='100%';frame.style.pointerEvents='auto';}if(ytPlayer.setSize)ytPlayer.setSize(stage.clientWidth||640,stage.clientHeight||360);}
+        function moveYouTubeFrameHome(){if(!ytPlayer||!ytPlayer.getIframe)return;const frame=ytPlayer.getIframe(),home=document.getElementById('yt-player-home');if(frame&&home&&frame.parentElement!==home)home.appendChild(frame);if(frame){frame.style.width='200px';frame.style.height='200px';frame.style.pointerEvents='none';}if(ytPlayer.setSize)ytPlayer.setSize(200,200);}
+        function renderExpandedPlayer(){if(currentTrack){document.getElementById('ep-cover').src=currentTrack.cover||'';document.getElementById('ep-title').textContent=currentTrack.title||'Tanpa judul';document.getElementById('ep-artist').textContent=currentTrack.artist||'Artis tidak diketahui';document.getElementById('ep-mini-title').textContent=currentTrack.title||'';document.getElementById('ep-mini-artist').textContent=currentTrack.artist||'';}document.getElementById('ep-source').textContent=currentQueue.length?'Antrean StreamVibe':'StreamVibe';document.getElementById('ep-progress').value=document.getElementById('progress-bar').value||0;document.getElementById('ep-current-time').textContent=document.getElementById('current-time').textContent;document.getElementById('ep-total-time').textContent=document.getElementById('total-duration').textContent;document.getElementById('ep-play-icon').className=isPlaying?'fas fa-pause':'fas fa-play';renderExpandedTabContent();}
+        function setExpandedTab(tab,button){document.querySelectorAll('#expanded-player .ep-tab').forEach(el=>el.classList.toggle('active',el===button));renderExpandedTabContent(tab);}
+        function renderExpandedTabContent(tab){const active=tab||document.querySelector('#expanded-player .ep-tab.active')?.dataset.epTab||'queue',target=document.getElementById('ep-tab-content');target.innerHTML='';if(active==='lyrics'||active==='comments'){const p=document.createElement('p');p.className='text-sm text-zinc-400 py-6';p.textContent=active==='lyrics'?'Lirik belum tersedia untuk video ini.':'Komentar YouTube belum tersedia di StreamVibe.';target.appendChild(p);return;}let list=active==='related'?allAvailableTracks().filter(t=>!currentTrack||t.id!==currentTrack.id).slice(0,30):currentQueue;if(!list||!list.length)list=allAvailableTracks().slice(0,30);list.forEach(track=>{const row=document.createElement('button');row.type='button';row.className='ep-row'+(currentTrack&&track.id===currentTrack.id?' current':'');const img=document.createElement('img');img.src=track.cover||'';img.alt='';const info=document.createElement('span');info.className='min-w-0 flex-1';const title=document.createElement('span');title.className='block text-sm font-bold truncate';title.textContent=track.title||'Tanpa judul';const artist=document.createElement('span');artist.className='block text-xs text-zinc-400 truncate';artist.textContent=track.artist||'Artis tidak diketahui';info.append(title,artist);const dur=document.createElement('span');dur.className='text-xs text-zinc-400';dur.textContent=track.duration?formatTime(track.duration):'';row.append(img,info,dur);row.onclick=()=>playTrack(track,list);target.appendChild(row);});}
+        function toggleExpandedMenu(){document.getElementById('ep-menu').classList.toggle('hidden');}
+        function addCurrentToQueue(){if(!currentTrack)return;currentQueue.push(currentTrack);renderExpandedPlayer();showToast('Lagu ditambahkan ke antrean.','success');}
+        function toggleShuffle(){expandedShuffle=!expandedShuffle;document.getElementById('ep-shuffle-btn')?.classList.toggle('text-yellow-400',expandedShuffle);showToast(expandedShuffle?'Mode acak aktif.':'Mode acak nonaktif.','info');}
+        function toggleRepeat(){expandedRepeat=expandedRepeat==='off'?'all':expandedRepeat==='all'?'one':'off';const b=document.getElementById('ep-repeat-btn');b.classList.toggle('text-yellow-400',expandedRepeat!=='off');b.title=expandedRepeat==='one'?'Ulangi lagu':expandedRepeat==='all'?'Ulangi antrean':'Ulangi mati';b.innerHTML=expandedRepeat==='one'?'<i class="fas fa-repeat-1"></i>':'<i class="fas fa-repeat"></i>';}
+        async function shareCurrentTrack(){if(!currentTrack)return;const url='https://www.youtube.com/watch?v='+encodeURIComponent(currentTrack.id);try{if(navigator.share)await navigator.share({title:currentTrack.title,text:currentTrack.artist,url});else{await navigator.clipboard.writeText(url);showToast('Link lagu disalin.','success');}}catch(_){}}
+        function openCurrentOnYouTube(){if(currentTrack)window.open('https://www.youtube.com/watch?v='+encodeURIComponent(currentTrack.id),'_blank','noopener,noreferrer');}
         function playTrack(track, queueList = null) {
             if (queueList) {
                 currentQueue = queueList;
@@ -1078,7 +1136,9 @@
             recordPlayLog(track);
 
             stopAllPlayers();
+            setPlayerMode('audio');
             updatePlayerUI(track);
+            renderExpandedPlayer();
 
             const vol = document.getElementById('volume-slider').value;
 
@@ -1112,7 +1172,8 @@
 
         function playNext() {
             if (currentQueue.length === 0) return;
-            const nextIdx = (currentIndex + 1) % currentQueue.length;
+            if (expandedRepeat === 'one' && currentTrack && isYtReady) { ytPlayer.seekTo(0, true); ytPlayer.playVideo(); return; }
+            const nextIdx = expandedShuffle ? Math.floor(Math.random() * currentQueue.length) : (currentIndex + 1) % currentQueue.length;
             playTrack(currentQueue[nextIdx]);
         }
 
@@ -1621,6 +1682,8 @@
             isPlaying = playing;
             const icon = document.getElementById('play-pause-icon');
             const eq = document.getElementById('playing-indicator');
+            const expandedIcon = document.getElementById('ep-play-icon');
+            if (expandedIcon) expandedIcon.className = playing ? 'fas fa-pause' : 'fas fa-play';
 
             if (playing) {
                 icon.className = 'fas fa-pause';
@@ -1633,11 +1696,16 @@
 
         function updateProgressUI(curr, dur) {
             document.getElementById('current-time').textContent = formatTime(curr);
+            const epCurrent = document.getElementById('ep-current-time'), epTotal = document.getElementById('ep-total-time'), epProgress = document.getElementById('ep-progress');
+            if (epCurrent) epCurrent.textContent = formatTime(curr);
+            if (epProgress) epProgress.value = dur > 0 && isFinite(dur) ? (curr / dur) * 100 : 100;
             if (dur > 0 && isFinite(dur)) {
                 document.getElementById('total-duration').textContent = formatTime(dur);
+                if (epTotal) epTotal.textContent = formatTime(dur);
                 document.getElementById('progress-bar').value = (curr / dur) * 100;
             } else {
                 document.getElementById('total-duration').textContent = 'LIVE';
+                if (epTotal) epTotal.textContent = 'LIVE';
                 document.getElementById('progress-bar').value = 100;
             }
         }
