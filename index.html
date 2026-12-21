@@ -142,15 +142,7 @@
                         <span class="text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-yellow-400 text-black">Vibe</span>
                     </div>
 
-                    <!-- Mode Workspace Switcher -->
-                    <div class="grid grid-cols-2 gap-1 p-1 rounded-xl sv-surface-2 border mb-4 text-xs font-bold">
-                        <button id="ws-btn-user" onclick="switchWorkspace('user')" class="py-1.5 rounded-lg bg-yellow-400 text-black transition">
-                            <i class="fas fa-headphones mr-1"></i> Player
-                        </button>
-                        <button id="ws-btn-admin" onclick="switchWorkspace('admin')" class="py-1.5 rounded-lg sv-muted hover:text-yellow-400 transition">
-                            <i class="fas fa-shield-alt mr-1"></i> Admin
-                        </button>
-                    </div>
+                    <!-- Admin hanya dapat dibuka setelah verifikasi password. -->
 
                     <!-- Menu Utama User -->
                     <nav id="user-sidebar-nav" class="space-y-1">
@@ -159,6 +151,9 @@
                         </button>
                         <button onclick="switchTab('youtube')" id="nav-youtube" class="nav-btn w-full flex items-center gap-4 px-3.5 py-2.5 rounded-xl sv-muted hover:bg-yellow-400/15 font-medium text-sm transition">
                             <i class="fas fa-compass w-5 text-base text-yellow-400"></i> Eksplorasi
+                        </button>
+                        <button onclick="switchTab('collection')" id="nav-collection" class="nav-btn w-full flex items-center gap-4 px-3.5 py-2.5 rounded-xl sv-muted hover:bg-yellow-400/15 font-medium text-sm transition">
+                            <i class="fas fa-bookmark w-5 text-base text-yellow-400"></i> Koleksi
                         </button>
                     </nav>
 
@@ -240,9 +235,8 @@
                             <i id="header-theme-icon" class="fas fa-sun text-yellow-400"></i>
                             <span class="hidden lg:inline" id="header-theme-text">Terang</span>
                         </button>
-                        <button onclick="switchWorkspace(currentWorkspace === 'admin' ? 'user' : 'admin')" class="px-3 py-2 rounded-lg bg-yellow-400 hover:bg-yellow-300 text-black text-xs font-extrabold flex items-center gap-1.5 transition">
-                            <i class="fas fa-user-shield"></i>
-                            <span id="header-ws-label">Admin</span>
+                        <button onclick="openAdminLogin()" class="px-3 py-2 rounded-lg sv-surface-2 border hover:border-yellow-400 text-xs font-semibold flex items-center gap-1.5 transition" title="Login admin">
+                            <i class="fas fa-lock text-yellow-400"></i><span class="hidden lg:inline">Admin</span>
                         </button>
                         <button onclick="toggleApiModal()" class="md:hidden p-2.5 rounded-full sv-surface-2 border text-yellow-400">
                             <i class="fas fa-key text-sm"></i>
@@ -283,6 +277,14 @@
                                 </button>
                             </div>
                             <div id="search-results-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
+                        </section>
+
+                        <section id="collection-view" class="hidden space-y-5">
+                            <div class="flex items-center justify-between">
+                                <div><p class="text-xs uppercase tracking-widest text-yellow-400 font-bold">Perpustakaan pribadi</p><h2 class="text-2xl md:text-3xl font-black mt-1">Koleksi Anda</h2><p class="text-sm sv-muted mt-1">Lagu yang Anda simpan dan sukai.</p></div>
+                                <span id="collection-total" class="text-sm sv-muted">0 lagu</span>
+                            </div>
+                            <div id="collection-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4"></div>
                         </section>
 
                         <!-- TAMPILAN BERANDA MULTI-SECTION -->
@@ -534,11 +536,22 @@
                 <i class="fas fa-compass text-base"></i>
                 <span>Eksplorasi</span>
             </button>
-            <button onclick="switchWorkspace('admin')" class="flex flex-col items-center justify-center sv-muted text-[10px] gap-1">
-                <i class="fas fa-user-shield text-base"></i>
-                <span>Admin</span>
+            <button onclick="switchTab('collection')" class="flex flex-col items-center justify-center sv-muted text-[10px] gap-1">
+                <i class="fas fa-bookmark text-base"></i>
+                <span>Koleksi</span>
             </button>
         </nav>
+    </div>
+
+    <!-- Login Admin: password diverifikasi oleh Cloudflare Worker -->
+    <div id="admin-login-modal" class="hidden fixed inset-0 z-[80] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+        <form onsubmit="submitAdminLogin(event)" class="sv-surface border rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center gap-3"><div class="w-11 h-11 rounded-xl bg-yellow-400 text-black flex items-center justify-center"><i class="fas fa-shield-alt"></i></div><div><h2 class="text-lg font-black">Admin StreamVibe</h2><p class="text-xs sv-muted">Akses terbatas untuk pemilik.</p></div></div>
+            <label class="block text-xs font-semibold">Password admin</label>
+            <input id="admin-password-input" type="password" autocomplete="current-password" required class="w-full sv-surface-2 border rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-yellow-400" placeholder="Masukkan password admin">
+            <p id="admin-login-error" class="hidden text-xs text-red-400"></p>
+            <div class="flex justify-end gap-2"><button type="button" onclick="closeAdminLogin()" class="px-4 py-2 rounded-xl sv-surface-2 border text-sm">Batal</button><button id="admin-login-submit" type="submit" class="px-4 py-2 rounded-xl bg-yellow-400 text-black font-bold text-sm">Masuk</button></div>
+        </form>
     </div>
 
     <!-- Modal Pengaturan API Key Gratis -->
@@ -594,6 +607,7 @@
         let favorites = JSON.parse(localStorage.getItem('streamvibe_favs') || '[]');
         let themeMode = localStorage.getItem('streamvibe_theme') || 'dark';
         let currentWorkspace = 'user';
+        let adminSessionToken = sessionStorage.getItem('streamvibe_admin_session') || '';
         let customTracks = JSON.parse(localStorage.getItem('streamvibe_admin_tracks') || '[]');
         let playLogs = JSON.parse(localStorage.getItem('streamvibe_play_logs') || '[]');
         let workerConfig = JSON.parse(localStorage.getItem('streamvibe_worker_cfg') || '{"url":"","region":"ID"}');
@@ -640,33 +654,27 @@
             showToast(`Tema diubah ke mode ${themeMode === 'dark' ? 'Gelap (Kuning-Hitam)' : 'Terang (Kuning-Putih)'}`, 'info');
         }
 
-        function switchWorkspace(ws) {
+        async function switchWorkspace(ws) {
+            if (ws === 'admin') {
+                if (!adminSessionToken || !(await verifyAdminSession())) { openAdminLogin(); return; }
+            }
             currentWorkspace = ws;
             const userWs = document.getElementById('user-workspace');
             const adminWs = document.getElementById('admin-workspace');
             const userNav = document.getElementById('user-sidebar-nav');
             const adminNav = document.getElementById('admin-sidebar-nav');
-            const wsUserBtn = document.getElementById('ws-btn-user');
-            const wsAdminBtn = document.getElementById('ws-btn-admin');
-            const headerWsLabel = document.getElementById('header-ws-label');
-
             if (ws === 'admin') {
                 userWs.classList.add('hidden');
                 adminWs.classList.remove('hidden');
                 userNav.classList.add('hidden');
                 adminNav.classList.remove('hidden');
-                wsAdminBtn.className = 'py-1.5 rounded-lg bg-yellow-400 text-black transition';
-                wsUserBtn.className = 'py-1.5 rounded-lg sv-muted hover:text-yellow-400 transition';
-                if (headerWsLabel) headerWsLabel.textContent = 'Player';
+                document.getElementById('admin-login-modal')?.classList.add('hidden');
                 renderAdminDashboard();
             } else {
                 adminWs.classList.add('hidden');
                 userWs.classList.remove('hidden');
                 adminNav.classList.add('hidden');
                 userNav.classList.remove('hidden');
-                wsUserBtn.className = 'py-1.5 rounded-lg bg-yellow-400 text-black transition';
-                wsAdminBtn.className = 'py-1.5 rounded-lg sv-muted hover:text-yellow-400 transition';
-                if (headerWsLabel) headerWsLabel.textContent = 'Admin';
             }
         }
 
@@ -1284,8 +1292,18 @@
 
             closeSearch();
             const sectionTitle = document.getElementById('section-title');
+            const homeSections = document.getElementById('ytm-home-sections');
+            const collectionView = document.getElementById('collection-view');
+            if (homeSections) homeSections.classList.toggle('hidden', tab === 'collection');
+            if (collectionView) collectionView.classList.toggle('hidden', tab !== 'collection');
 
-            if (tab === 'discover') {
+            if (tab === 'collection') {
+                const saved = [...favorites];
+                document.getElementById('collection-total').textContent = saved.length + ' lagu';
+                renderTracks(saved, 'collection-grid');
+                currentQueue = saved;
+                sectionTitle.textContent = 'Koleksi Anda';
+            } else if (tab === 'discover') {
                 if (ytTrendingTracks.length > 0) {
                     sectionTitle.textContent = 'Trending Musik YouTube Indonesia';
                     renderTracks(ytTrendingTracks, 'tracks-grid');
@@ -1301,6 +1319,37 @@
                 renderTracks(ytList, 'tracks-grid');
                 currentQueue = [...ytList];
             }
+        }
+
+        function openAdminLogin() {
+            document.getElementById('admin-login-error').classList.add('hidden');
+            document.getElementById('admin-login-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('admin-password-input')?.focus(), 50);
+        }
+        function closeAdminLogin() { document.getElementById('admin-login-modal').classList.add('hidden'); }
+        async function submitAdminLogin(event) {
+            event.preventDefault();
+            const button = document.getElementById('admin-login-submit');
+            const error = document.getElementById('admin-login-error');
+            button.disabled = true; button.textContent = 'Memeriksa...'; error.classList.add('hidden');
+            try {
+                const response = await fetch(workerBaseUrl + '/api/admin/login', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:document.getElementById('admin-password-input').value})});
+                const data = await response.json();
+                if (!response.ok || !data.ok || !data.token) throw new Error(data.error || 'Password admin salah.');
+                adminSessionToken = data.token;
+                sessionStorage.setItem('streamvibe_admin_session', adminSessionToken);
+                document.getElementById('admin-password-input').value = '';
+                await switchWorkspace('admin');
+            } catch (err) { error.textContent = err.message || 'Login gagal.'; error.classList.remove('hidden'); }
+            finally { button.disabled = false; button.textContent = 'Masuk'; }
+        }
+        async function verifyAdminSession() {
+            try {
+                const r = await fetch(workerBaseUrl + '/api/admin/verify', {headers:{Authorization:'Bearer '+adminSessionToken}});
+                const d = await r.json();
+                if (r.ok && d.ok) return true;
+            } catch (_) {}
+            adminSessionToken = ''; sessionStorage.removeItem('streamvibe_admin_session'); return false;
         }
 
         function filterByCategory(query, btnElement) {
